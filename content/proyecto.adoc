@@ -110,24 +110,24 @@ La aplicación del proyecto, que en otros módulos funciona en vuestro ordenador
 [cols="1,2,2",options="header"]
 |===
 |Contenedor |Imagen |Se publica
-|`web` |Vuestra imagen `web-proyecto:1.0`, construida con un Dockerfile a partir de `php:8.3-apache`, con vuestra web dentro |En el puerto `8080` del servidor, con su regla en el router
+|`web` |Vuestra imagen `web-proyecto:1.0`, construida con un Dockerfile a partir de `php:8.3-apache`, con vuestra web dentro |En el puerto `8100` del servidor, con su regla en el router
 |`db` |`mysql:8.4`, con sus datos en el volumen `datos-mysql` |No se publica: solo la usa `web`, por la red interna
-|`panel` |`phpmyadmin:5.2` o `adminer:5` |Solo en `127.0.0.1:8090` del servidor: el grupo entra con un túnel SSH
+|`panel` |`phpmyadmin:5.2` o `adminer:5` |Solo en `127.0.0.1:8101` del servidor: el grupo entra con un túnel SSH
 |===
 
-. *Puertos.* Comprobad con `ss -tln` que el `8080` y el `8090` están libres; el 80 y el 3306 ya los usan el Apache y el MySQL de otros módulos. En el router, cread una regla igual que la del puerto 22, pero para el `8080`.
+. *Puertos.* Comprobad con `ss -tln` que el `8100` y el `8101` están libres; el 80 y el 3306 ya los usan el Apache y el MySQL de otros módulos. En el router, cread una regla igual que la del puerto 22, pero para el `8100`.
 . *Imagen propia.* Un Dockerfile con `FROM php:8.3-apache`, las extensiones para conectarse a MySQL (`docker-php-ext-install mysqli pdo_mysql`) y vuestra web copiada en `/var/www/html/`. Construidla con `docker build -t web-proyecto:1.0 .`.
 . *Red, volumen y secretos.* La red `proyecto`, el volumen `datos-mysql` y un archivo de variables con las contraseñas, con permisos `600`, que se pasa con `--env-file`.
 . *Contenedores.* Los tres conectados a la red `proyecto`, con `--restart unless-stopped` y un límite de memoria (`--memory`). Vuestra web se conecta a la base de datos con el nombre `db`.
-. *Panel.* Para abrirlo, desde vuestro equipo: `ssh -L 8090:localhost:8090 «usuario»@10.113.136.25X` y, mientras esa conexión está abierta, `http://localhost:8090` en el navegador.
+. *Panel.* Para abrirlo, desde vuestro equipo: `ssh -L 8101:localhost:8101 «usuario»@10.113.136.25X` y, mientras esa conexión está abierta, `http://localhost:8101` en el navegador.
 
-*Demostración del hito.* Abrís la web del proyecto desde un ordenador del aula (`http://10.113.136.25X:8080`) y se ven datos de la base de datos. Reiniciáis el servidor y la web vuelve sola. Borráis el contenedor `db`, lo creáis de nuevo y los datos siguen ahí.
+*Demostración del hito.* Abrís la web del proyecto desde un ordenador del aula (`http://10.113.136.25X:8100`) y se ven datos de la base de datos. Reiniciáis el servidor y la web vuelve sola. Borráis el contenedor `db`, lo creáis de nuevo y los datos siguen ahí.
 
-Para la memoria: el Dockerfile, la salida de `docker ps`, `docker volume ls`, `docker port db` (vacío) y `curl -I http://localhost:8080`, y una captura de la web abierta desde el aula. Ninguna contraseña.
+Para la memoria: el Dockerfile, la salida de `docker ps`, `docker volume ls`, `docker port db` (vacío) y `curl -I http://localhost:8100`, y una captura de la web abierta desde el aula. Ninguna contraseña.
 
 .Texto de ejemplo
 ====
-La aplicación del proyecto funciona en el servidor en tres contenedores conectados a la red interna `proyecto`. El contenedor `web` usa nuestra imagen `web-proyecto:1.0`, construida a partir de `php:8.3-apache` con la web del proyecto dentro, y se publica en el puerto `8080`, que el router redirige para abrirla desde el aula. La base de datos funciona en el contenedor `db`, con la imagen `mysql:8.4`, y no se publica: solo la usa la web, que la encuentra por su nombre. Sus datos se guardan en el volumen `datos-mysql`, fuera del contenedor, para que no se pierdan si el contenedor se elimina. Las contraseñas están en un archivo con permisos `600`, fuera de esta memoria. Los contenedores arrancan solos cuando se reinicia el servidor. Se comprobó «qué se hizo y qué resultado dio».
+La aplicación del proyecto funciona en el servidor en tres contenedores conectados a la red interna `proyecto`. El contenedor `web` usa nuestra imagen `web-proyecto:1.0`, construida a partir de `php:8.3-apache` con la web del proyecto dentro, y se publica en el puerto `8100`, que el router redirige para abrirla desde el aula. La base de datos funciona en el contenedor `db`, con la imagen `mysql:8.4`, y no se publica: solo la usa la web, que la encuentra por su nombre. Sus datos se guardan en el volumen `datos-mysql`, fuera del contenedor, para que no se pierdan si el contenedor se elimina. Las contraseñas están en un archivo con permisos `600`, fuera de esta memoria. Los contenedores arrancan solos cuando se reinicia el servidor. Se comprobó «qué se hizo y qué resultado dio».
 ====
 
 [.hito.hito-3]

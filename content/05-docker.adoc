@@ -266,7 +266,7 @@ Usa la web del proyecto tal como la tengáis en vuestro ordenador. Si todavía n
 .. si borras el contenedor de la base de datos y lo creas de nuevo, los datos siguen;
 .. tras `docker restart`, los tres contenedores vuelven a funcionar;
 .. ninguna contraseña aparece en tus órdenes ni en tus evidencias.
-. *Producción.* El grupo despliega la aplicación con el usuario de administración en el puerto `8080`, siguiendo el Hito 2 de la página del proyecto. Explica qué parte has hecho tú, qué cambia respecto a tu preproducción y adjunta la demostración del hito: la web abierta desde el aula y la web de vuelta después de reiniciar el servidor.
+. *Producción.* El grupo despliega la aplicación con el usuario de administración en el puerto `8100`, siguiendo el Hito 2 de la página del proyecto. Explica qué parte has hecho tú, qué cambia respecto a tu preproducción y adjunta la demostración del hito: la web abierta desde el aula y la web de vuelta después de reiniciar el servidor.
 . *Incidencias.* Para cada caso separa lo que se observa de lo que supones, di con qué órdenes lo comprobarías y propón una solución:
 .. `docker ps` muestra la base de datos en estado `Restarting` una y otra vez.
 .. La web carga en el servidor (`curl` responde), pero no desde el aula.
