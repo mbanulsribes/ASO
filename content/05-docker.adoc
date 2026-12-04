@@ -8,7 +8,7 @@
 :important-caption: Importante
 :warning-caption: Atención
 
-En otros módulos ya habéis usado Docker en vuestro ordenador, para desarrollar. En ASO lo llevamos al *servidor del grupo*, que está encendido, lo comparte todo el equipo y se usa desde el aula. Lo que en un portátil no importa, en un servidor es el trabajo del administrador.
+En otros módulos ya habéis usado Docker en vuestro ordenador del aula, para desarrollar. En ASO lo llevamos al *servidor del grupo*, que está encendido, lo comparte todo el equipo y se usa desde el aula. Lo que en vuestro ordenador no importa, en un servidor es el trabajo del administrador.
 
 En clase practicas con tu cuenta de ASO y tu puerto. En el *Proyecto Intermodular*, el grupo aplica lo mismo a la aplicación del proyecto, con el usuario de administración: es el Hito 2.
 
