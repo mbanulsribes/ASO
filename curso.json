@@ -3,6 +3,7 @@
     "01-instalacion",
     "02-linux",
     "03-procesos",
-    "04-scripting"
+    "04-scripting",
+    "05-docker"
   ]
 }

@@ -105,7 +105,7 @@ El servidor usa la zona horaria `Europe/Madrid`. Así, la hora de los registros 
 
 === Servicios en contenedores
 
-La aplicación del proyecto, que en otros módulos funciona en vuestro ordenador, pasa a funcionar *en el servidor del grupo*, en contenedores, y se abre desde cualquier ordenador del aula. Es lo que se practica en la unidad 05, aplicado a vuestra aplicación. Se hace con el usuario de administración.
+La aplicación del proyecto, que en otros módulos funciona en vuestro ordenador, pasa a funcionar *en el servidor del grupo*, en contenedores, y se abre desde cualquier ordenador del aula. Es lo que se practica en la unidad link:05-docker.html[05], aplicado a vuestra aplicación. Se hace con el usuario de administración.
 
 [cols="1,2,2",options="header"]
 |===
