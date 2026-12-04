@@ -12,7 +12,7 @@ En otros módulos ya habéis usado Docker en vuestro ordenador del aula, para de
 
 En clase practicas con tu cuenta de ASO y tu puerto. En el *Proyecto Intermodular*, el grupo aplica lo mismo a la aplicación del proyecto, con el usuario de administración: es el Hito 2.
 
-TIP: Antes de empezar, mira la explicación paso a paso link:assets/explicaciones/docker-proyecto.html[Tu proyecto en contenedores^]: qué vamos a hacer, contado como un puerto de mercancías, con las órdenes de esta unidad y lo que hace cada una.
+TIP: En clase hacemos juntos el supuesto práctico link:assets/explicaciones/docker-guiado.html[La web de la cafetería^], paso a paso y con lo que hace cada orden. Para repasar la idea general con dibujos: link:assets/explicaciones/docker-proyecto.html[Tu proyecto en contenedores^].
 
 == Preparación del servidor
 

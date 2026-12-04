@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>La web de la cafetería</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: mapa del recorrido arriba, escena (texto + terminal) en el centro, navegación abajo. Pensado para proyector. */
+:root{
+  --bg:#EEF1F4; --panel:#FFFFFF; --ink:#16202B; --muted:#5A6878; --line:#C9D2DC;
+  --accent:#1F5FBF; --accent-soft:#DCE7F7; --mine:#B4610B; --mine-soft:#F6E6D2;
+  --danger:#B42318; --danger-soft:#F8DEDB; --ok:#1E7A46; --ok-soft:#DBF0E2;
+  --term-bg:#18212B; --term-fg:#DCE3EA; --term-dim:#8796A6; --term-prompt:#7FB2F0; --term-hi:#F2C46D;
+  --display:"Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body:"IBM Plex Sans", "Segoe UI", Roboto, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10161D; --panel:#18212B; --ink:#E6ECF2; --muted:#9AA8B7; --line:#2C3946;
+  --accent:#78A9EE; --accent-soft:#1D3150; --mine:#E9A55A; --mine-soft:#3A2A17;
+  --danger:#F0877C; --danger-soft:#3E1E1B; --ok:#6CCB93; --ok-soft:#173527;
+  --term-bg:#0B1117; --term-fg:#DCE3EA; --term-dim:#7D8C9C; --term-prompt:#7FB2F0; --term-hi:#F2C46D; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161D; --panel:#18212B; --ink:#E6ECF2; --muted:#9AA8B7; --line:#2C3946;
+  --accent:#78A9EE; --accent-soft:#1D3150; --mine:#E9A55A; --mine-soft:#3A2A17;
+  --danger:#F0877C; --danger-soft:#3E1E1B; --ok:#6CCB93; --ok-soft:#173527;
+  --term-bg:#0B1117; --term-fg:#DCE3EA; --term-dim:#7D8C9C; --term-prompt:#7FB2F0; --term-hi:#F2C46D; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:clamp(14px,0.85vw + 7px,20px);line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px;box-sizing:border-box}
+.app{max-width:1400px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:14px}
+header.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.kicker{font-family:var(--mono);font-size:.7em;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+/* mapa */
+.map{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:4px 2px 8px}
+.node{flex:1 1 0;min-width:96px;border:1.5px solid var(--line);background:var(--panel);border-radius:10px;padding:.45em .6em;text-align:center;transition:border-color .3s,background .3s,opacity .3s,transform .3s;opacity:.45}
+.node b{display:block;font-family:var(--mono);font-weight:600;font-size:.9em}
+.node span{display:block;font-size:.66em;color:var(--muted)}
+.node.on{opacity:1;border-color:var(--accent);background:var(--accent-soft)}
+.node.mine.on{border-color:var(--mine);background:var(--mine-soft)}
+.arrow{flex:0 0 auto;align-self:center;width:28px;height:2px;background:var(--line);position:relative;margin:0 2px}
+.arrow::after{content:"";position:absolute;right:-1px;top:-5px;border:6px solid transparent;border-left:8px solid var(--line);border-right:0}
+.arrow.on{background:var(--accent)} .arrow.on::after{border-left-color:var(--accent)}
+/* escena */
+.scene{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:22px;align-items:start}
+.scene.cover{grid-template-columns:1fr}
+.text h1{font-family:var(--display);font-weight:800;font-size:clamp(1.9em,3.3vw,3em);line-height:1.05;margin:.1em 0 .35em;text-wrap:balance;letter-spacing:-.01em}
+.text h2{font-family:var(--display);font-weight:700;font-size:clamp(1.45em,2.3vw,2.1em);line-height:1.1;margin:.1em 0 .45em;text-wrap:balance}
+.text p{margin:0 0 .7em;max-width:34em}
+.text ul{margin:.2em 0 .8em;padding-left:1.1em} .text li{margin:.25em 0}
+code{font-family:var(--mono);font-size:.92em;background:var(--accent-soft);padding:.05em .3em;border-radius:4px}
+kbd{font-family:var(--mono);font-size:.85em;border:1.5px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:.02em .4em;background:var(--panel)}
+.callout{border-left:4px solid var(--accent);background:var(--panel);padding:.6em .9em;border-radius:0 8px 8px 0;margin:.6em 0}
+.callout.stop{border-color:var(--danger);background:var(--danger-soft)}
+.callout.okc{border-color:var(--ok);background:var(--ok-soft)}
+.term{background:var(--term-bg);color:var(--term-fg);border-radius:12px;font-family:var(--mono);font-size:.72em;line-height:1.5;min-width:0;overflow:hidden;box-shadow:0 1px 0 var(--line)}
+.term .bar{display:flex;gap:6px;align-items:center;padding:.45em .8em;background:rgba(255,255,255,.06);color:var(--term-dim);font-size:.85em}
+.term .bar i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.18);display:inline-block}
+.term pre{margin:0;padding:.8em 1em 1em;white-space:pre;overflow-x:auto;font:inherit}
+.term .p{color:var(--term-prompt)} .term .d{color:var(--term-dim)} .term .h{color:var(--term-hi);font-weight:600}
+.term .ln{display:block;transition:opacity .35s} .term .ln.hidden{opacity:0}
+.term .wrap{display:block;white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid var(--term-hi);padding-left:.6em;margin:.2em 0}
+.term .note{display:block;color:var(--term-dim);font-style:italic}
+.term .nanobar{display:block;background:#DCE3EA;color:#18212B;padding:0 .3em}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:.6em 0}
+.vs > div{background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:.7em .9em}
+.vs h3{margin:0 0 .3em;font-family:var(--display);font-size:1.05em}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rules > div{border-radius:12px;padding:.8em 1em}
+.rules .yes{background:var(--ok-soft);border:1.5px solid var(--ok)}
+.rules .no{background:var(--danger-soft);border:1.5px solid var(--danger)}
+.rules h3{margin:0 0 .4em;font-family:var(--display)}
+.rules ul{margin:0;padding-left:1.1em}
+/* campos de cron */
+.fields{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,2.2fr);gap:8px;margin:.5em 0 .9em}
+.fields > div{background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:.45em .5em;text-align:center}
+.fields b{display:block;font-family:var(--mono);font-size:1.5em;color:var(--accent)}
+.fields span{display:block;font-size:.7em;color:var(--muted)}
+.fields .cmd{border-color:var(--mine);background:var(--mine-soft)} .fields .cmd b{font-size:.8em;overflow-wrap:anywhere;color:var(--mine);padding:.45em 0}
+/* tabla de pruebas */
+table.tests{border-collapse:collapse;width:100%;font-size:.82em;margin:.3em 0 .8em;background:var(--panel)}
+table.tests th,table.tests td{border:1px solid var(--line);padding:.35em .55em;text-align:left;vertical-align:top}
+table.tests th{font-family:var(--mono);font-size:.8em;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500}
+table.tests.tight td,table.tests.tight th{padding:.2em .5em} table.tests td.ok{color:var(--ok);font-weight:600} table.tests td.ko{color:var(--danger);font-weight:600}
+/* navegación */
+nav.ctrl{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--line)}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots button{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--muted);background:transparent;padding:0;cursor:pointer}
+.dots button[aria-current="step"]{background:var(--accent);border-color:var(--accent)}
+.btns{display:flex;gap:8px}
+.btns button{font:inherit;font-size:.85em;font-weight:600;padding:.45em 1em;border-radius:8px;border:1.5px solid var(--accent);background:var(--accent);color:var(--panel);cursor:pointer}
+.btns button.sec{background:transparent;color:var(--accent)}
+.btns button:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:3px solid var(--mine);outline-offset:2px}
+.hint{font-size:.7em;color:var(--muted)}
+.cover-wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;padding:2vh 0}
+.cmds{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:.55em .9em}
+.cmds h3{margin:0 0 .35em;font-family:var(--mono);font-size:.68em;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.cmds dl{margin:0;display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:.3em 1em;font-size:.82em}
+.cmds dt{font-family:var(--mono);font-weight:600;color:var(--accent);white-space:nowrap}
+.cmds dd{margin:0;min-width:0}
+.cmds dd code{font-size:.9em}
+@media (max-width:820px){.cmds dl{grid-template-columns:1fr}.cmds dt{white-space:normal}.cmds dd{margin-bottom:.4em}}
+@media (max-width:820px){.scene,.cover-wrap{grid-template-columns:1fr}.vs,.rules{grid-template-columns:1fr}.node{min-width:84px}.fields{grid-template-columns:repeat(5,minmax(0,1fr))}.fields .cmd{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<style>body{margin:0}[hidden]{display:none!important}</style>
+</head><body>
+<p class="back" style="margin:0 0 6px;font-size:.75em"><a href="../../05-docker.html" style="color:var(--accent)">← Volver a la unidad 05</a></p>
+<div class="app">
+  <header class="top">
+    <span class="kicker">ASO · UD5 Docker y despliegue · Supuesto práctico en clase</span>
+    <span class="kicker" id="count">1 / 11</span>
+  </header>
+
+  <div>
+    <div class="map" id="map" aria-label="Recorrido del supuesto: navegador, router, servidor, contenedor web, volumen y contenedor revisor">
+      <div class="node" data-n="nav"><b>navegador</b><span>un ordenador del aula</span></div>
+      <div class="arrow" data-a="1"></div>
+      <div class="node" data-n="router"><b>router :8081</b><span>la puerta del recinto</span></div>
+      <div class="arrow" data-a="2"></div>
+      <div class="node" data-n="server"><b>servidor</b><span>el barco</span></div>
+      <div class="arrow" data-a="3"></div>
+      <div class="node mine" data-n="web"><b>web-alopez</b><span>Apache con el menú</span></div>
+      <div class="arrow" data-a="4"></div>
+      <div class="node" data-n="vol"><b>pagina-alopez</b><span>el almacén</span></div>
+      <div class="arrow" data-a="5"></div>
+      <div class="node mine" data-n="rev"><b>revisor</b><span>visita por el pasillo</span></div>
+    </div>
+  </div>
+
+  <main id="stage" class="scene cover" aria-live="polite"></main>
+
+  <section class="cmds" id="cmds" aria-label="Qué hace cada orden"><h3>Qué hace cada orden</h3><dl id="cmdlist"></dl></section>
+
+  <nav class="ctrl" aria-label="Navegación">
+    <div class="dots" id="dots"></div>
+    <span class="hint">Flechas ← → o barra espaciadora</span>
+    <div class="btns">
+      <button class="sec" id="prev" type="button">Anterior</button>
+      <button id="next" type="button">Siguiente</button>
+    </div>
+  </nav>
+</div>
+
+<script>
+{
+const P = s => `<span class="p">alopez@servidor:~$</span> ${s}`;
+const L = (n, s) => `<span class="ln" data-s="${n}">${s}</span>`;
+const term = (bar, body) => `<div class="term"><div class="bar"><i></i><i></i><i></i>&nbsp; ${bar}</div><pre>${body}</pre></div>`;
+const RUN = `${P('docker run -d --name web-$USER \\')}
+<span class="h">  --network red-$USER \\
+  -p 8081:80 \\
+  -v pagina-$USER:/usr/local/apache2/htdocs \\
+  --restart unless-stopped \\
+  --memory 64m \\
+  httpd:2.4</span>`;
+const MENU0 = `&lt;meta charset="utf-8"&gt;&lt;h1&gt;Menú del día&lt;/h1&gt;&lt;p&gt;Lentejas, merluza y fruta&lt;/p&gt;`;
+const MENU = `<span class="wrap">${MENU0}</span>`;
+
+const scenes = [
+  { map:[], arrows:[], cover:true, html:`
+    <div class="cover-wrap">
+      <div class="text">
+        <span class="kicker">Supuesto práctico · lo hacemos juntos</span>
+        <h1>La web de la cafetería</h1>
+        <p>La cafetería del instituto quiere publicar <strong>el menú del día</strong> en una web, en el servidor del grupo, para que se pueda consultar desde cualquier ordenador del aula.</p>
+        <p>Nos piden tres cosas: que se vea desde el aula, que <strong>el menú no se pierda</strong> si hay que cambiar el programa, y que otro servicio pueda comprobar que la web responde.</p>
+        <p>Lo montamos con Docker, paso a paso. Cada idea nueva sale justo cuando la necesitamos.</p>
+        <div class="callout stop"><strong>Normas:</strong> tu cuenta de ASO, tu puerto (8081-8086) y tu usuario en el nombre de todo lo que crees. El servidor lo compartís todos.</div>
+      </div>
+      ${term('adónde llegamos hoy', `<span class="note"># Al final, desde el aula, la web enseñará el menú
+# aunque hayamos tirado el contenedor y creado otro:</span>
+${P('curl http://localhost:8081')}
+${MENU}`)}
+    </div>`},
+
+  { map:['server'], arrows:[], steps:2, html:`
+    <div class="text">
+      <h2>1 · La imagen: el contenedor de catálogo</h2>
+      <p>Para la web necesitamos <strong>Apache</strong>. No lo instalamos en el servidor: descargamos una <strong>imagen</strong> que ya lo trae, con todo lo que necesita para funcionar.</p>
+      <p data-s="1">La imagen es como un contenedor de catálogo, cerrado y precintado: <strong>no se usa, se copia</strong>. Cada copia en marcha será un <strong>contenedor</strong>.</p>
+      <div class="callout" data-s="2"><code>httpd</code> es el nombre de Apache en Docker; <code>2.4</code> es la <strong>etiqueta</strong>: la versión. En un servidor se fija la versión. Nunca <code>latest</code>, que cambia sin avisar.</div>
+    </div>
+    ${term('la imagen', `${L(1,P('docker pull httpd:2.4'))}${L(1,`<span class="d">2.4: Pulling from library/httpd
+…
+Status: Downloaded newer image for httpd:2.4</span>`)}
+${L(2,P('docker images httpd'))}${L(2,`REPOSITORY   TAG   IMAGE ID       CREATED      SIZE
+<span class="h">httpd        2.4</span>   4ce9a3f1b2d8   2 weeks ago  148MB`)}
+<span class="note"># Tu IMAGE ID y la fecha serán otros.</span>`)}`},
+
+  { map:['server','vol'], arrows:[], steps:2, html:`
+    <div class="text">
+      <h2>2 · El pasillo y el almacén</h2>
+      <p data-s="1">Una <strong>red</strong> de Docker es un <strong>pasillo privado</strong> entre contenedores. Los que están en el mismo pasillo se encuentran por su nombre. Desde fuera del servidor no se entra.</p>
+      <p data-s="2">Un <strong>volumen</strong> es el <strong>almacén del muelle</strong>: lo que se guarda ahí sobrevive aunque tiremos el contenedor. Aquí guardaremos el menú.</p>
+      <div class="callout">Todo lleva <code>$USER</code>: Bash lo cambia por tu nombre de usuario. Así cada uno tiene sus piezas y nadie toca las de otro.</div>
+    </div>
+    ${term('red y volumen', `${L(1,P('docker network create red-$USER'))}${L(1,`<span class="d">7f1cf7713ef5215035458b7410410e4621af1b469bd615016736396d7bf8e9cd5</span>`)}
+${L(2,P('docker volume create pagina-$USER'))}${L(2,`pagina-alopez`)}
+${L(2,P('docker network ls'))}${L(2,`NETWORK ID     NAME          DRIVER    SCOPE
+71299ec4fdac   bridge        bridge    local
+fb46cb5d6c50   host          host      local
+596a8957d15f   none          null      local
+<span class="h">7f1cf7713ef5   red-alopez    bridge    local</span>`)}`)}`},
+
+  { map:['router','server','web','vol'], arrows:[2,3,4], steps:3, html:`
+    <div class="text">
+      <h2>3 · El contenedor de la web</h2>
+      <p>Una sola orden crea el contenedor y lo pone en marcha. La barra <code>\\</code> al final de línea solo sirve para partirla. Léela línea a línea:</p>
+      <ul>
+        <li data-s="1"><code>-d --name web-$USER</code>: en segundo plano y con nombre propio.</li>
+        <li data-s="1"><code>--network red-$USER</code>: en nuestro pasillo.</li>
+        <li data-s="2"><code>-p 8081:80</code>: <strong>la puerta</strong>. Lo que llega al 8081 del servidor entra al 80 del contenedor, donde escucha Apache.</li>
+        <li data-s="2"><code>-v pagina-$USER:…/htdocs</code>: el almacén, conectado a la carpeta donde Apache guarda las páginas.</li>
+        <li data-s="3"><code>--restart unless-stopped</code>: si se reinicia el servidor, vuelve solo. Como un servicio habilitado (UD3).</li>
+        <li data-s="3"><code>--memory 64m</code>: como mucho 64 MB. El servidor es de todos.</li>
+      </ul>
+    </div>
+    ${term('crear el contenedor', `${RUN}
+<span class="d">3c9d5cd8fbb3912deeee9e515b664277c354d46e89a16193026dc434b5b8a038</span>
+<span class="note"># Ese número largo es el identificador del contenedor nuevo.</span>`)}`},
+
+  { map:['nav','router','server','web'], arrows:[1,2,3], steps:3, html:`
+    <div class="text">
+      <h2>4 · ¿Funciona? Primero desde dentro</h2>
+      <p data-s="1"><code>docker ps</code> enseña los contenedores en marcha. Mira <code>STATUS</code> (<em>Up</em>) y <code>PORTS</code>: la flecha <code>8081-&gt;80</code> es la puerta publicada.</p>
+      <p data-s="2"><code>curl</code> pide la página desde el propio servidor. Apache trae una de prueba: <em>It works!</em></p>
+      <div class="callout okc" data-s="3">Ahora, en el navegador del aula: <code>http://10.113.136.25X:8081</code>. Si con <code>curl</code> funciona y en el navegador no, el problema no está en Docker: está en la regla del router.</div>
+    </div>
+    ${term('comprobar', `${L(1,P('docker ps'))}${L(1,`CONTAINER ID   IMAGE       COMMAND              STATUS         PORTS                  NAMES
+3c9d5cd8fbb3   httpd:2.4   "httpd-foreground"   <span class="h">Up 20 seconds</span>  <span class="h">0.0.0.0:8081-&gt;80/tcp</span>   web-alopez`)}
+${L(2,P('curl http://localhost:8081'))}${L(2,`&lt;html&gt;&lt;body&gt;&lt;h1&gt;It works!&lt;/h1&gt;&lt;/body&gt;&lt;/html&gt;`)}`)}`},
+
+  { map:['web','vol'], arrows:[4], steps:2, html:`
+    <div class="text">
+      <h2>5 · Publicar el menú</h2>
+      <p data-s="1"><code>docker exec</code> ejecuta una orden <strong>dentro</strong> de un contenedor que está en marcha. La usamos para escribir el menú en la carpeta de las páginas, <code>index.html</code>.</p>
+      <p data-s="2">Recarga el navegador: ya sale el menú.</p>
+      <div class="callout" data-s="2">Ojo a la idea clave: esa carpeta está conectada al volumen. <strong>El menú no está en el contenedor, está en el almacén.</strong> En la pantalla siguiente lo comprobamos.</div>
+    </div>
+    ${term('escribir el menú', `${L(1,P(`docker exec web-$USER sh -c \\`))}${L(1,`<span class="wrap h">  'printf "${MENU0.replace(/"/g,'\\"')}" &gt; /usr/local/apache2/htdocs/index.html'</span>`)}
+${L(2,P('curl http://localhost:8081'))}${L(2,MENU)}`)}`},
+
+  { map:['server','web','vol'], arrows:[3,4], steps:3, html:`
+    <div class="text">
+      <h2>6 · Tirar el contenedor y crear otro</h2>
+      <p>Un contenedor se tira y se cambia por otro: para actualizarlo, para arreglarlo… Vamos a hacerlo.</p>
+      <p data-s="1"><code>docker rm -f</code> lo para y lo borra. <code>curl</code> ya no conecta: en esa puerta no hay nadie.</p>
+      <p data-s="2">Lo creamos otra vez, con <strong>la misma orden</strong> del paso 3.</p>
+      <div class="callout okc" data-s="3"><strong>Contenedor nuevo, menú de antes.</strong> Sin <code>-v</code> habría vuelto a salir <em>It works!</em> y el menú se habría perdido. En la práctica lo demostraréis con una base de datos.</div>
+    </div>
+    ${term('tirar y crear de nuevo', `${L(1,P('docker rm -f web-$USER'))}${L(1,`web-alopez`)}
+${L(1,P('curl http://localhost:8081'))}${L(1,`<span class="h">curl: (7) Failed to connect to localhost port 8081: Couldn't connect to server</span>`)}
+${L(2,`${P('docker run -d --name web-$USER … httpd:2.4')}  <span class="note"># la del paso 3</span>`)}${L(2,`<span class="d">9a41e07c2b5d0f…</span>`)}
+${L(3,P('curl http://localhost:8081'))}${L(3,`<span class="h">${MENU}</span>`)}`)}`},
+
+  { map:['web','rev'], arrows:[5], steps:3, html:`
+    <div class="text">
+      <h2>7 · El revisor entra por el pasillo</h2>
+      <p>La cafetería quiere que otro servicio compruebe que la web responde. Lanzamos un contenedor pequeño, <code>busybox</code>, en el mismo pasillo, y le pedimos que visite la web <strong>por su nombre</strong>.</p>
+      <p data-s="1"><code>--rm</code> borra el revisor en cuanto termina: solo vive para esa visita.</p>
+      <p data-s="2">Desde el servidor, en cambio, ese nombre no existe. <strong>Los nombres solo valen dentro del pasillo.</strong></p>
+      <div class="callout" data-s="3">Así se hablará en la práctica el panel Adminer con la base de datos: por su nombre, dentro de la red, sin que la base de datos tenga ninguna puerta hacia fuera.</div>
+    </div>
+    ${term('visitar por el nombre', `${L(1,P('docker run --rm --network red-$USER busybox:1.37 \\'))}${L(1,`<span class="h">  wget -qO- http://web-$USER</span>`)}${L(1,MENU)}
+${L(2,P('curl http://web-$USER'))}${L(2,`<span class="h">curl: (6) Could not resolve host: web-alopez</span>`)}`)}`},
+
+  { map:['web'], arrows:[], steps:2, html:`
+    <div class="text">
+      <h2>8 · El cuaderno de bitácora y la carga</h2>
+      <p data-s="1"><code>docker logs</code> es el registro del contenedor. Cada visita deja una línea: la de <code>curl</code> desde el servidor y la del revisor, que viene de otra dirección del pasillo.</p>
+      <p data-s="2"><code>docker stats</code> dice cuánta memoria gasta frente a su límite.</p>
+      <div class="callout stop">En un servidor no hay pantalla. Si algo falla, <strong>lo primero es <code>docker logs</code></strong>.</div>
+    </div>
+    ${term('registros y consumo', `${L(1,P('docker logs web-$USER | tail -2'))}${L(1,`172.18.0.1 - - [07/Dec/2026:08:41:02 +0000] "GET / HTTP/1.1" 200 77
+<span class="h">172.18.0.3</span> - - [07/Dec/2026:08:43:15 +0000] "GET / HTTP/1.1" 200 77`)}
+${L(2,P('docker stats --no-stream'))}${L(2,`NAME         CPU %   MEM USAGE / LIMIT
+web-alopez   0.01%   <span class="h">7.6MiB / 64MiB</span>`)}`)}`},
+
+  { map:[], arrows:[], steps:1, html:`
+    <div class="text">
+      <h2>9 · Recoger solo lo nuestro</h2>
+      <p>Al terminar el ejemplo, se recoge todo <strong>por su nombre</strong>: el contenedor, la red y el volumen.</p>
+      <div class="callout stop" data-s="1"><strong>Nunca</strong> <code>docker system prune -a</code>, <code>docker volume prune</code> ni <code>docker rm $(docker ps -aq)</code>: borran lo de todo el servidor, también lo del proyecto y lo de los compañeros.</div>
+    </div>
+    ${term('recoger', `${P('docker rm -f web-$USER')}
+web-alopez
+${P('docker network rm red-$USER')}
+red-alopez
+${P('docker volume rm pagina-$USER')}
+pagina-alopez
+${P('docker ps -a')}
+CONTAINER ID   IMAGE   COMMAND   CREATED   STATUS   PORTS   NAMES`)}`},
+
+  { map:['nav','router','server','web','vol','rev'], arrows:[1,2,3,4,5], html:`
+    <div class="text" style="grid-column:1/-1">
+      <h2>Ahora vosotros: la Práctica A</h2>
+      <p>Lo mismo que hemos hecho, pero el almacén guarda una <strong>base de datos</strong>. Cada pieza del ejemplo tiene su pareja en la práctica:</p>
+      <table class="tests">
+        <tr><th>En el ejemplo</th><th>En la Práctica A</th><th>Lo que cambia</th></tr>
+        <tr><td><code>web-$USER</code> (Apache)</td><td><code>db-$USER</code> (MariaDB)</td><td><strong>No se publica:</strong> sin <code>-p</code></td></tr>
+        <tr><td>El revisor (<code>busybox</code>)</td><td><code>adminer-$USER</code></td><td>Se queda encendido y <strong>se publica en tu puerto</strong></td></tr>
+        <tr><td>El menú en <code>pagina-$USER</code></td><td>Los datos en <code>datos-$USER</code></td><td>La carpeta es <code>/var/lib/mysql</code></td></tr>
+        <tr><td>Sin contraseñas</td><td><code>~/aso-lab/docker/db.env</code></td><td>Con permisos <code>600</code> y <code>--env-file</code></td></tr>
+        <tr><td>Tirar la web y ver el menú</td><td>Tirar la base de datos y ver tus filas</td><td>Lo compruebas en Adminer</td></tr>
+      </table>
+      <div class="callout okc">Escribid vosotros cada orden y explicad qué hace. Si os atascáis, volved a la pantalla que corresponde.</div>
+    </div>`}
+];
+
+const CMDS = [
+  [],
+  [['docker pull httpd:2.4','Descarga la imagen de Apache, versión 2.4.'],
+   ['docker images httpd','Lista las imágenes de Apache que hay en el servidor.']],
+  [['docker network create red-$USER','Crea una red de Docker: el pasillo privado.'],
+   ['docker volume create pagina-$USER','Crea un volumen: el almacén, fuera de los contenedores.'],
+   ['docker network ls','Lista las redes. Las tres primeras vienen con Docker.']],
+  [['docker run','Crea un contenedor a partir de una imagen y lo pone en marcha.'],
+   ['-p 8081:80','Publica una puerta: puerto del servidor : puerto del contenedor.'],
+   ['-v volumen:carpeta','Conecta el volumen a una carpeta del contenedor.']],
+  [['docker ps','Lista los contenedores en marcha, con su estado y sus puertos.'],
+   ['curl http://localhost:8081','Pide la página desde el propio servidor.']],
+  [['docker exec web-$USER …','Ejecuta una orden dentro del contenedor.'],
+   ['sh -c \'…\'','Abre un intérprete dentro del contenedor para ejecutar esa línea.'],
+   ['printf "…" > index.html','Escribe el texto en el archivo de la página principal.']],
+  [['docker rm -f web-$USER','Para y borra el contenedor. El volumen se queda.']],
+  [['docker run --rm …','Crea un contenedor que se borra solo al terminar.'],
+   ['busybox wget -qO- URL','Pide una página y la escribe en pantalla, como curl.']],
+  [['docker logs web-$USER','El registro del contenedor: una línea por visita.'],
+   ['| tail -2','Enseña solo las dos últimas líneas.'],
+   ['docker stats --no-stream','Memoria y CPU de cada contenedor, en ese momento.']],
+  [['docker network rm / volume rm','Borran la red y el volumen, por su nombre.'],
+   ['docker ps -a','Lista todos los contenedores, también los parados.']],
+  []
+];
+
+let si = 0, sub = 0;
+const stage = document.getElementById('stage'), dots = document.getElementById('dots');
+scenes.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Pantalla '+(i+1));b.addEventListener('click',()=>go(i,999));dots.appendChild(b)});
+function esc(c){return c.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function render(){
+  const s = scenes[si], steps = s.steps||0;
+  if(stage.dataset.si!==String(si)){stage.innerHTML=s.html;stage.dataset.si=si;stage.className='scene'+(s.cover?' cover':'')}
+  stage.querySelectorAll('[data-s]').forEach(el=>{const n=+el.dataset.s;const show=!steps||n<=sub;if(el.classList.contains('ln'))el.classList.toggle('hidden',!show);else el.hidden=!show});
+  document.querySelectorAll('.node').forEach(n=>n.classList.toggle('on',s.map.includes(n.dataset.n)));
+  document.querySelectorAll('.arrow').forEach(a=>a.classList.toggle('on',s.arrows.includes(+a.dataset.a)));
+  [...dots.children].forEach((d,i)=>{if(i===si)d.setAttribute('aria-current','step');else d.removeAttribute('aria-current')});
+  const list = CMDS[si]||[];
+  document.getElementById('cmds').hidden = !list.length;
+  document.getElementById('cmdlist').innerHTML = list.map(([c,t])=>`<dt>${esc(c)}</dt><dd>${t}</dd>`).join('');
+  document.getElementById('count').textContent=(si+1)+' / '+scenes.length;
+  document.getElementById('prev').disabled = si===0 && sub===0;
+  document.getElementById('next').disabled = si===scenes.length-1 && sub>=(scenes[si].steps||0);
+}
+function go(i,subStart){si=Math.max(0,Math.min(scenes.length-1,i));const st=scenes[si].steps||0;sub=Math.min(subStart,st);render()}
+function next(){const st=scenes[si].steps||0;if(sub<st){sub++;render()}else if(si<scenes.length-1){go(si+1,0)}}
+function prev(){if(sub>0){sub--;render()}else if(si>0){go(si-1,999)}}
+document.getElementById('next').addEventListener('click',next);
+document.getElementById('prev').addEventListener('click',prev);
+document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();next()}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev()}});
+go(0,0);
+}
+</script>
+
+</body></html>
