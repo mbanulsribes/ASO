@@ -247,33 +247,36 @@ Trabaja con tu cuenta de ASO y tu puerto (8081-8086). Vas a montar una base de d
 *Entrega en Teams.* Ficha del despliegue (imágenes y etiquetas, nombres, red, volumen, puerto y política de reinicio), las órdenes usadas, las evidencias de cada paso y la explicación de la persistencia. El contenido de `db.env` no se entrega: solo `ls -l` del archivo.
 
 [.plan-b]
-=== Práctica B: Escenario Real de Producción · El panel que nadie podía abrir
+=== Práctica B: Escenario Real de Producción · La aplicación del proyecto
 
-Una pequeña empresa te contrata para revisar su servidor. El técnico anterior montó la base de datos y el panel de administración con estas órdenes, las dejó en un archivo `notas.txt` y se fue:
+La empresa de vuestro proyecto quiere su aplicación funcionando en el servidor antes del 17 de diciembre, abierta desde el aula y sin perder datos. Primero la ensayas tú solo, con tu cuenta de ASO y tu puerto (*preproducción*). Después el grupo la despliega de verdad con el usuario de administración (*producción*): es el Hito 2 del proyecto.
 
-[source,bash]
-----
-docker run -d --name db -p 3306:3306 \
-    -e MARIADB_ROOT_PASSWORD=admin1234 mariadb:latest
-docker run -d --name panel -p 80:8080 adminer:latest
-----
+Usa la web del proyecto tal como la tengáis en vuestro ordenador. Si todavía no lee de la base de datos, añade una página `prueba.php` que se conecte a `db` con `mysqli` y muestre las filas de una tabla.
 
-La responsable te dice: «Ayer reiniciamos el servidor y desde entonces no funciona nada. Además, el viernes alguien hizo limpieza y desaparecieron los datos del mes».
-
-Reprodúcelo en tu servidor con tu cuenta de ASO, poniendo tu usuario en los nombres y usando tu puerto en lugar del 80 y del 3306 (que el servidor ya tiene ocupados).
-
-. *Auditoría.* Antes de tocar nada, haz una tabla con cada problema de esas órdenes: qué es, qué riesgo tiene para la empresa y cómo lo corregirías. Hay al menos seis.
-. *Reproducir el fallo.* Lanza las órdenes adaptadas. Comprueba con `docker ps -a` qué pasa con los contenedores al simular un reinicio con `docker stop` y explica por qué «no funciona nada» después de reiniciar el servidor. Después simula «la limpieza del viernes» borrando el contenedor de la base de datos y créalo de nuevo: ¿dónde están los datos?
-. *Corregir.* Vuelve a desplegarlo bien: etiquetas fijas, red propia, volumen, secretos fuera de la orden, la base de datos sin publicar, arranque automático y límite de memoria. Demuestra con evidencias, punto por punto, que cada problema de tu tabla está resuelto.
-. *El panel, solo para el equipo.* Adminer da acceso a toda la base de datos. Propón y aplica una forma de que solo puedan abrirlo las personas del equipo de administración. Pista: publícalo solo en `127.0.0.1:PUERTO` del servidor y prueba `ssh -L PUERTO:localhost:PUERTO usuario@10.113.136.25X` desde tu equipo. Explica qué hace esa orden y por qué es más seguro.
+. *Diseño.* Antes de lanzar nada, haz la ficha del despliegue: qué contenedores habrá (web, base de datos y panel), qué imagen y etiqueta usa cada uno y por qué, qué se publica y qué no, la red, el volumen, dónde van las contraseñas, el límite de memoria de cada contenedor y quién puede abrir el panel. Justifica por qué la base de datos no se publica.
+. *Imagen propia.* Escribe un Dockerfile a partir de `php:8.3-apache` que instale las extensiones `mysqli` y `pdo_mysql` y copie la web del proyecto. Constrúyela como `web-$USER:1.0`.
+. *Preproducción.* Con tu cuenta de ASO:
+.. la red `red-$USER`, el volumen `datos-$USER` y tu archivo de secretos con permisos `600`;
+.. `db-$USER` con `mysql:8.4`, sin publicar, con el volumen, los secretos, arranque automático y `--memory 512m`;
+.. `web-$USER` con tu imagen, publicada en tu puerto, conectada a la base de datos por su nombre;
+.. el panel (`phpmyadmin:5.2` o `adminer:5`) publicado solo en `127.0.0.1` y abierto desde tu equipo con un túnel `ssh -L`. Explica qué hace esa orden y por qué es más seguro que publicarlo en el router.
+. *Pruebas.* Demuestra con evidencias que:
+.. la web se abre desde el navegador del aula y enseña datos de la base de datos;
+.. la base de datos no tiene ningún puerto publicado (`docker port`, `ss -tln`);
+.. si borras el contenedor de la base de datos y lo creas de nuevo, los datos siguen;
+.. tras `docker restart`, los tres contenedores vuelven a funcionar;
+.. ninguna contraseña aparece en tus órdenes ni en tus evidencias.
+. *Producción.* El grupo despliega la aplicación con el usuario de administración en el puerto `8080`, siguiendo el Hito 2 de la página del proyecto. Explica qué parte has hecho tú, qué cambia respecto a tu preproducción y adjunta la demostración del hito: la web abierta desde el aula y la web de vuelta después de reiniciar el servidor.
 . *Incidencias.* Para cada caso separa lo que se observa de lo que supones, di con qué órdenes lo comprobarías y propón una solución:
 .. `docker ps` muestra la base de datos en estado `Restarting` una y otra vez.
-.. El panel carga en el servidor (`curl` responde), pero no desde el aula.
-.. Al cambiar `mariadb:11.4` por una versión nueva, la base de datos ya no arranca y el registro habla de los archivos de datos.
+.. La web carga en el servidor (`curl` responde), pero no desde el aula.
+.. La web abre, pero dice que no puede conectar con la base de datos.
 .. El servidor va muy lento y `free -h` muestra la memoria casi agotada.
-. *Informe para la responsable.* En una página y sin tecnicismos innecesarios: qué estaba mal, qué riesgos tenía, qué has cambiado y qué tiene que hacer la empresa a partir de ahora (copias, actualizaciones, quién tiene acceso).
+. *Informe para la responsable.* En una página y sin tecnicismos innecesarios: dónde funciona ahora la aplicación, cómo se protegen los datos y las contraseñas, quién puede administrar la base de datos y qué queda pendiente (copias de seguridad, actualizaciones).
 
-*Entrega en Teams.* Tabla de auditoría, evidencias de la reproducción y de la corrección, órdenes finales, análisis de las incidencias e informe para la responsable. Sin contraseñas en ninguna evidencia.
+Al terminar la preproducción, para tus contenedores: el servidor lo compartís con el proyecto.
+
+*Entrega en Teams.* Ficha del despliegue, Dockerfile, órdenes, evidencias de las pruebas, tu parte en producción, análisis de las incidencias e informe para la responsable. Sin contraseñas en ninguna evidencia.
 
 == Comprueba lo que sabes
 
