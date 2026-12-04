@@ -192,7 +192,7 @@ const scenes = [
       <div class="text">
         <span class="kicker">Antes de empezar la unidad</span>
         <h1>Tu proyecto, en el servidor</h1>
-        <p>En otros módulos la web del proyecto funciona en <strong>vuestro portátil</strong>. En ASO la llevamos al <strong>servidor del grupo</strong>, para que se abra desde cualquier ordenador del aula, y la cuidamos como lo haría un administrador.</p>
+        <p>En otros módulos la web del proyecto funciona en <strong>vuestro ordenador del aula</strong>. En ASO la llevamos al <strong>servidor del grupo</strong>, para que se abra desde cualquier ordenador del aula, y la cuidamos como lo haría un administrador.</p>
         <p>Lo vamos a contar como un <strong>puerto de mercancías</strong>: barcos, contenedores, puertas y almacenes. No es casualidad: el logo de Docker es una ballena que lleva contenedores, y en redes también hablamos de <em>puertos</em>.</p>
         <div class="callout"><strong>En clase</strong> lo practicas con tu cuenta de ASO y tu puerto (8081-8086). <strong>En el proyecto</strong> lo aplica el grupo, con el usuario de administración, a su web de verdad.</div>
       </div>
@@ -217,7 +217,7 @@ const scenes = [
       <p>En Docker pasa lo mismo: un contenedor lleva un programa con todo lo que necesita para funcionar. Como una fiambrera: lo que va dentro no se mezcla con lo de fuera.</p>
       <dl class="pair" data-s="1"><dt>Imagen</dt><dd>El contenedor de catálogo, cerrado y precintado. Es la plantilla: no se usa, se copia.</dd>
         <dt>Contenedor</dt><dd>Una copia de esa imagen puesta a trabajar. De una imagen salen tantos como quieras.</dd></dl>
-      <div class="callout okc" data-s="2">Por eso a vuestra web le da igual estar en un portátil o en el servidor: la caja es la misma.</div>
+      <div class="callout okc" data-s="2">Por eso a vuestra web le da igual estar en un ordenador del aula o en el servidor: la caja es la misma.</div>
     </div>
     ${fig('De una imagen precintada salen varios contenedores en marcha', `
       <rect x="20" y="96" width="150" height="90" rx="5" class="box" stroke-dasharray="6 4"/>
@@ -318,7 +318,7 @@ const scenes = [
   { map:['server','web','db'], arrows:[3,4], steps:3, html:`
     <div class="text">
       <h2>Cuidar el barco: arranque y diagnóstico</h2>
-      <p>En vuestro portátil, si algo se para, lo veis. En el servidor no hay pantalla: hay que dejarlo preparado y saber mirar.</p>
+      <p>En vuestro ordenador del aula, si algo se para, lo veis. En el servidor no hay pantalla: hay que dejarlo preparado y saber mirar.</p>
       <ul>
         <li data-s="1"><strong>Arranque automático</strong>: si el servidor se reinicia, cada contenedor vuelve a su sitio solo, como un servicio habilitado (UD3).</li>
         <li data-s="2"><strong>El cuaderno de bitácora</strong>: los registros de cada contenedor dicen qué ha pasado y por qué falla.</li>

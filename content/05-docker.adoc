@@ -1,6 +1,6 @@
 = Docker y despliegue
 :unit: 05
-:description: Lleva una aplicación de tu portátil al servidor y adminístrala en contenedores: puertos, redes, datos, secretos y diagnóstico.
+:description: Lleva una aplicación de tu ordenador del aula al servidor y adminístrala en contenedores: puertos, redes, datos, secretos y diagnóstico.
 :period: Hasta el 17 de diciembre
 :ra: Aplicación de RA2 · RA4
 :note-caption: Nota
@@ -88,11 +88,11 @@ Si vuestra regla del 22 usa una interfaz (`in-interface`) en lugar de `dst-addre
 
 NOTE: Docker publica los puertos por su cuenta y no respeta las reglas de `ufw`. Si el proyecto usa `ufw` como cortafuegos, un puerto publicado por Docker quedará accesible aunque `ufw` no lo permita.
 
-== Del portátil al servidor
+== Del ordenador del aula al servidor
 
 [cols="1,2",options="header"]
 |===
-|En tu portátil |En el servidor del grupo
+|En tu ordenador del aula |En el servidor del grupo
 |Lo usas tú solo. |Lo comparten el proyecto, el grupo y las cuentas de ASO. Lo que lanzas puede afectar a los demás.
 |`localhost:8080` |Se llega desde el aula a través del router: puertos, reglas y qué se publica y qué no.
 |Si se apaga, da igual. |Tiene que volver a funcionar solo cuando se reinicia el servidor.
