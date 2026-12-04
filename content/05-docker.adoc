@@ -1,11 +1,18 @@
 = Docker y despliegue
 :unit: 05
-:description: Despliega un servicio y entiende la relación entre imágenes, puertos y datos.
+:description: Lleva una aplicación de tu portátil al servidor y adminístrala en contenedores: puertos, redes, datos, secretos y diagnóstico.
 :period: Hasta el 17 de diciembre
 :ra: Aplicación de RA2 · RA4
 :note-caption: Nota
+:tip-caption: Consejo
 :important-caption: Importante
 :warning-caption: Atención
+
+En otros módulos ya habéis usado Docker en vuestro ordenador, para desarrollar. En ASO lo llevamos al *servidor del grupo*, que está encendido, lo comparte todo el equipo y se usa desde el aula. Lo que en un portátil no importa, en un servidor es el trabajo del administrador.
+
+En clase practicas con tu cuenta de ASO y tu puerto. En el *Proyecto Intermodular*, el grupo aplica lo mismo a la aplicación del proyecto, con el usuario de administración: es el Hito 2.
+
+TIP: Antes de empezar, mira la explicación paso a paso link:assets/explicaciones/docker-proyecto.html[Tu proyecto en contenedores^]: qué vamos a hacer, contado como un puerto de mercancías, con las órdenes de esta unidad y lo que hace cada una.
 
 == Preparación del servidor
 
@@ -81,13 +88,38 @@ Si vuestra regla del 22 usa una interfaz (`in-interface`) en lugar de `dst-addre
 
 NOTE: Docker publica los puertos por su cuenta y no respeta las reglas de `ufw`. Si el proyecto usa `ufw` como cortafuegos, un puerto publicado por Docker quedará accesible aunque `ufw` no lo permita.
 
+== Del portátil al servidor
+
+[cols="1,2",options="header"]
+|===
+|En tu portátil |En el servidor del grupo
+|Lo usas tú solo. |Lo comparten el proyecto, el grupo y las cuentas de ASO. Lo que lanzas puede afectar a los demás.
+|`localhost:8080` |Se llega desde el aula a través del router: puertos, reglas y qué se publica y qué no.
+|Si se apaga, da igual. |Tiene que volver a funcionar solo cuando se reinicia el servidor.
+|Contraseñas de prueba escritas en cualquier sitio. |Las contraseñas no se escriben en los archivos que se entregan ni en la memoria.
+|Si se borra, se vuelve a crear. |Los datos son del proyecto: tienen que sobrevivir a los contenedores.
+|Memoria de sobra. |8 GB o menos, compartidos. Hay que saber cuánto gasta cada contenedor.
+|Si falla, lo ves en pantalla. |No hay pantalla: se diagnostica por SSH, con órdenes.
+|===
+
 == Imágenes y contenedores
 
-Una *imagen* contiene los elementos necesarios para ejecutar una aplicación. Un *contenedor* es una instancia creada a partir de una imagen, con configuración y estado propios. Crear dos contenedores de una imagen no significa que compartan automáticamente sus datos.
+Una *imagen* es una plantilla de solo lectura: contiene una aplicación y todo lo que necesita para funcionar. Un *contenedor* es una copia de esa imagen puesta en marcha, con su nombre, su configuración y su estado. De una imagen pueden salir varios contenedores, y no comparten sus datos.
 
-Un contenedor no es una VM completa. La separación de procesos y recursos utiliza mecanismos del sistema anfitrión. Por eso debemos distinguir el servidor que aloja Docker, la imagen de la aplicación y el cliente desde el que administramos.
+Un contenedor no es una máquina virtual: no tiene un sistema operativo propio, sino que usa el núcleo del servidor. Por eso arranca en segundos y gasta poco.
 
-En el aula, Docker se utiliza en el servidor del grupo, compartido con el Proyecto Intermodular. No instalamos Docker en los equipos LliureX, y antes de parar o borrar un contenedor comprobamos que es nuestro.
+Cada imagen tiene un nombre y una *etiqueta*, que indica la versión: `mariadb:11.4`, `httpd:2.4`. En un servidor no se usa `latest`, porque cambia sin avisar: se fija la versión y se actualiza cuando se decide.
+
+[source,bash]
+----
+docker pull httpd:2.4                       # descarga la imagen
+docker images                               # imágenes del servidor
+docker run -d --name web-$USER httpd:2.4    # crea y arranca un contenedor
+docker ps                                   # contenedores en marcha
+docker ps -a                                # también los parados
+docker stop web-$USER                       # lo para
+docker rm web-$USER                         # lo borra
+----
 
 == El recorrido de una petición
 
@@ -102,55 +134,157 @@ Navegador del aula
                 → aplicación
 ----
 
-Cada salto puede fallar por separado: la regla del router, la publicación del puerto en Docker o la aplicación dentro del contenedor. El puerto de SSH y el de una aplicación web cumplen funciones distintas: que SSH funcione no demuestra que el navegador pueda llegar al servicio publicado.
+`-p 8081:80` publica el puerto: lo que llega al 8081 del servidor va al 80 del contenedor. Cada salto puede fallar por separado: la regla del router, la publicación del puerto o la aplicación dentro del contenedor. Por eso se prueba primero desde el propio servidor (`curl -I http://localhost:8081`) y después desde el aula.
 
-== Configuración y persistencia
+Dos programas no pueden escuchar en el mismo puerto. El servidor ya tiene Apache en el 80 y MySQL en el 3306, instalados en otros módulos. Antes de publicar, comprueba con `ss -tln` qué puertos están ocupados.
 
-Antes de desplegar, decide qué imagen y etiqueta utilizarás, qué nombre tendrá el contenedor, qué puerto se publicará y qué configuración requiere la aplicación. Las variables de entorno pueden aportar configuración, pero no sustituyen una gestión adecuada de secretos.
+Solo se publica lo que se tiene que ver desde fuera. *Una base de datos no se publica nunca*: solo la usa la aplicación, por la red interna.
 
-Los datos que deban sobrevivir a la eliminación del contenedor necesitan almacenamiento persistente. Un volumen permite separar ese ciclo de vida. Una copia de la imagen no es una copia de los datos del servicio.
+== Redes de Docker
 
-Un *Dockerfile* describe cómo construir una imagen. En esta primera fase distinguiremos construir una imagen de ejecutar un contenedor; no es necesario construir una imagen distinta cada vez que arranca una instancia.
-
-== Práctica A · Publicar un servicio web
-
-Trabaja con tu cuenta de ASO y tu puerto asignado. El nombre del contenedor incluye tu usuario para distinguirlo de los de tus compañeros y del proyecto. La docente indicará la etiqueta de la imagen.
+Una red de Docker es un pasillo privado entre contenedores. Los contenedores conectados a la misma red se encuentran *por su nombre*: la aplicación se conecta a la base de datos escribiendo `db`, sin saber su dirección IP. Desde fuera del servidor no se puede entrar en esa red.
 
 [source,bash]
 ----
-docker run -d --name web-$USER -p PUERTO:80 nginx:ETIQUETA
-docker ps
-docker logs web-$USER
-curl -I http://localhost:PUERTO
+docker network create red-$USER
+docker run -d --name db-$USER --network red-$USER ... mariadb:11.4
+docker network inspect red-$USER      # qué contenedores están conectados
 ----
 
-. Explica cada dato antes de ejecutar la orden.
-. Comprueba que el contenedor está en ejecución y revisa sus registros.
-. Comprueba la respuesta desde el propio servidor con `curl`.
-. Accede desde el navegador del aula a `http://10.113.136.25x:PUERTO`.
-. Documenta la respuesta del servicio y cualquier incidencia, indicando en qué salto del recorrido se produjo.
+== Volúmenes: los datos fuera del contenedor
 
-*Entrega.* Ficha del despliegue, orden adaptada y comprobación desde el servidor y desde el cliente. El objetivo del 17 de diciembre es desplegar un servicio, no únicamente crear un contenedor.
+Un contenedor se puede borrar y crear de nuevo: para actualizarlo, para corregir su configuración… Lo que se guarde *dentro* se pierde con él. Los datos que deben durar se guardan en un *volumen*, que vive fuera del contenedor y se conecta a una carpeta suya.
+
+[source,bash]
+----
+docker volume create datos-$USER
+docker run ... -v datos-$USER:/var/lib/mysql ... mariadb:11.4
+docker volume ls
+docker volume inspect datos-$USER     # dónde está en el servidor
+----
+
+`/var/lib/mysql` es la carpeta donde MySQL y MariaDB guardan sus datos. Si borras el contenedor y creas otro con el mismo volumen, los datos siguen ahí. Una copia de la imagen no es una copia de los datos.
+
+== Secretos: las contraseñas, fuera
+
+Las imágenes de bases de datos se configuran con variables de entorno, entre ellas las contraseñas. No se escriben en la orden, porque quedan en el historial de Bash y en las capturas. Se guardan en un archivo que solo puede leer su dueño:
+
+[source,bash]
+----
+nano ~/aso-lab/docker/db.env
+chmod 600 ~/aso-lab/docker/db.env
+docker run ... --env-file ~/aso-lab/docker/db.env ... mariadb:11.4
+----
+
+[source,text]
+----
+MARIADB_ROOT_PASSWORD=«una contraseña larga»
+MARIADB_DATABASE=practica
+----
+
+IMPORTANT: El archivo de secretos no se entrega, no se copia en la memoria y no se sube a ningún repositorio. En las evidencias se enseña `ls -l` del archivo, no su contenido.
+
+== Arranque, recursos y diagnóstico
+
+En el servidor no hay pantalla. El administrador deja cada contenedor preparado y sabe mirar qué le pasa:
+
+[cols="2,3",options="header"]
+|===
+|Orden u opción |Para qué sirve
+|`--restart unless-stopped` |El contenedor vuelve a arrancar cuando se reinicia el servidor, igual que un servicio habilitado (UD3). Si lo paras tú, se queda parado.
+|`--memory 256m` |Límite de memoria. Si lo supera, Docker lo detiene en lugar de dejar sin memoria al resto del servidor.
+|`docker logs db-$USER` |Los registros del contenedor: qué ha hecho y por qué falla.
+|`docker stats --no-stream` |Cuánta CPU y memoria gasta cada contenedor en ese momento.
+|`docker inspect web-$USER` |Toda su configuración: puertos, redes, volúmenes, política de reinicio.
+|`docker exec -it db-$USER bash` |Abre un intérprete dentro del contenedor para comprobar algo desde dentro.
+|===
+
+Un contenedor que se reinicia una y otra vez (`Restarting` en `docker ps`) casi siempre tiene la explicación en `docker logs`: una variable que falta, un puerto ocupado, un volumen con datos de otra versión.
+
+== Un servidor compartido
+
+WARNING: Pertenecer al grupo `docker` equivale a ser administrador del servidor. Antes de parar, borrar o limpiar algo, comprueba que es tuyo.
+
+* Pon tu usuario en todo lo que crees: `web-$USER`, `db-$USER`, `red-$USER`, `datos-$USER`. Así se ve de quién es cada cosa.
+* Para y borra solo lo tuyo, por su nombre. Nunca `docker rm $(docker ps -aq)`.
+* No uses `docker system prune -a` ni `docker volume prune`: borran imágenes y volúmenes de todo el servidor, también los del proyecto.
+* Antes de publicar un puerto, comprueba que no lo usa nadie (`ss -tln`).
+
+== Una imagen propia: el Dockerfile
+
+Muchas aplicaciones no funcionan con la imagen tal cual. Por ejemplo, la imagen oficial `php:8.3-apache` trae Apache con PHP, pero no las extensiones para conectarse a MySQL. Un *Dockerfile* describe cómo construir una imagen nueva a partir de otra:
+
+[source,dockerfile]
+----
+FROM php:8.3-apache
+RUN docker-php-ext-install mysqli pdo_mysql
+COPY web/ /var/www/html/
+----
+
+[source,bash]
+----
+docker build -t web-proyecto:1.0 .    # construye la imagen desde la carpeta actual
+docker images web-proyecto            # comprueba que existe
+----
+
+Se construye una vez; después se crean de ella los contenedores que hagan falta. Si cambia la web, se construye una versión nueva (`1.1`) y se sustituye el contenedor.
+
+== Práctica A · Una base de datos con su panel
+
+Trabaja con tu cuenta de ASO y tu puerto (8081-8086). Vas a montar una base de datos MariaDB, sin publicar, y Adminer, un panel web para gestionarla, publicado en tu puerto. Escribe en cada paso la orden completa que usas.
+
+. *Red y almacén.* Crea la red `red-$USER` y el volumen `datos-$USER`.
+. *Secretos.* Crea `~/aso-lab/docker/db.env` con la contraseña de root de MariaDB y una base de datos `practica`. Déjalo con permisos `600`.
+. *Base de datos.* Lanza `db-$USER` con la imagen `mariadb:11.4`, conectada a tu red, con tu volumen en `/var/lib/mysql`, tu archivo de secretos, arranque automático y un límite de memoria de 256 MB. *Sin publicar ningún puerto.*
+. *Panel.* Lanza `adminer-$USER` con la imagen `adminer:5`, conectado a tu red y publicado en tu puerto: Adminer escucha en el 8080 del contenedor. Con `-e ADMINER_DEFAULT_SERVER=db-$USER` el panel ya sabe a qué servidor conectarse.
+. *Comprobación.* `docker ps`, `docker logs db-$USER` y `curl -I http://localhost:PUERTO` desde el servidor. Después abre `http://10.113.136.25X:PUERTO` desde el navegador del aula y entra con el usuario `root`.
+. *Datos.* En Adminer, crea en la base `practica` una tabla con tu nombre y mete dos filas.
+. *Persistencia.* Borra el contenedor `db-$USER` y créalo otra vez con la misma orden. Demuestra en Adminer que tu tabla y tus filas siguen ahí. Explica por qué.
+. *La base de datos no se ve desde fuera.* Demuestra con `docker port db-$USER` y `ss -tln` que MariaDB no tiene ningún puerto publicado.
+. *Recursos.* Con `docker stats --no-stream`, anota cuánta memoria gastan tus dos contenedores y compáralo con la memoria total del servidor (`free -h`).
+. *Limpieza.* Al terminar, para tus contenedores. No borres el volumen hasta entregar.
+
+*Entrega en Teams.* Ficha del despliegue (imágenes y etiquetas, nombres, red, volumen, puerto y política de reinicio), las órdenes usadas, las evidencias de cada paso y la explicación de la persistencia. El contenido de `db.env` no se entrega: solo `ls -l` del archivo.
 
 [.plan-b]
-=== Plan B · Seguir la petición web
+=== Práctica B: Escenario Real de Producción · El panel que nadie podía abrir
 
-Supuesto: la aplicación escucha en el puerto 80 del contenedor y se ha publicado en el 8085 del servidor. El registro indica que la aplicación arrancó y `curl` desde el servidor obtiene respuesta, pero el navegador del aula no.
+Una pequeña empresa te contrata para revisar su servidor. El técnico anterior montó la base de datos y el panel de administración con estas órdenes, las dejó en un archivo `notas.txt` y se fue:
 
-. Dibuja el recorrido de la petición y escribe la URL usando `ROUTER` como nombre simbólico.
-. Distingue comprobaciones del contenedor, publicación de puertos, regla del router y conectividad del aula.
-. Explica por qué la respuesta desde el servidor no demuestra acceso desde el cliente.
-. Describe qué datos necesitarían persistencia si el servicio permitiera subir archivos.
+[source,bash]
+----
+docker run -d --name db -p 3306:3306 \
+    -e MARIADB_ROOT_PASSWORD=admin1234 mariadb:latest
+docker run -d --name panel -p 80:8080 adminer:latest
+----
 
-*Entrega B.* Esquema, ficha de despliegue y pruebas propuestas. La respuesta web real se comprobará al recuperar la conexión.
+La responsable te dice: «Ayer reiniciamos el servidor y desde entonces no funciona nada. Además, el viernes alguien hizo limpieza y desaparecieron los datos del mes».
+
+Reprodúcelo en tu servidor con tu cuenta de ASO, poniendo tu usuario en los nombres y usando tu puerto en lugar del 80 y del 3306 (que el servidor ya tiene ocupados).
+
+. *Auditoría.* Antes de tocar nada, haz una tabla con cada problema de esas órdenes: qué es, qué riesgo tiene para la empresa y cómo lo corregirías. Hay al menos seis.
+. *Reproducir el fallo.* Lanza las órdenes adaptadas. Comprueba con `docker ps -a` qué pasa con los contenedores al simular un reinicio con `docker stop` y explica por qué «no funciona nada» después de reiniciar el servidor. Después simula «la limpieza del viernes» borrando el contenedor de la base de datos y créalo de nuevo: ¿dónde están los datos?
+. *Corregir.* Vuelve a desplegarlo bien: etiquetas fijas, red propia, volumen, secretos fuera de la orden, la base de datos sin publicar, arranque automático y límite de memoria. Demuestra con evidencias, punto por punto, que cada problema de tu tabla está resuelto.
+. *El panel, solo para el equipo.* Adminer da acceso a toda la base de datos. Propón y aplica una forma de que solo puedan abrirlo las personas del equipo de administración. Pista: publícalo solo en `127.0.0.1:PUERTO` del servidor y prueba `ssh -L PUERTO:localhost:PUERTO usuario@10.113.136.25X` desde tu equipo. Explica qué hace esa orden y por qué es más seguro.
+. *Incidencias.* Para cada caso separa lo que se observa de lo que supones, di con qué órdenes lo comprobarías y propón una solución:
+.. `docker ps` muestra la base de datos en estado `Restarting` una y otra vez.
+.. El panel carga en el servidor (`curl` responde), pero no desde el aula.
+.. Al cambiar `mariadb:11.4` por una versión nueva, la base de datos ya no arranca y el registro habla de los archivos de datos.
+.. El servidor va muy lento y `free -h` muestra la memoria casi agotada.
+. *Informe para la responsable.* En una página y sin tecnicismos innecesarios: qué estaba mal, qué riesgos tenía, qué has cambiado y qué tiene que hacer la empresa a partir de ahora (copias, actualizaciones, quién tiene acceso).
+
+*Entrega en Teams.* Tabla de auditoría, evidencias de la reproducción y de la corrección, órdenes finales, análisis de las incidencias e informe para la responsable. Sin contraseñas en ninguna evidencia.
 
 == Comprueba lo que sabes
 
-* ¿Qué diferencia hay entre imagen y contenedor?
-* ¿Qué puerto utiliza el navegador y cuál utiliza la aplicación?
+* ¿Qué diferencia hay entre imagen y contenedor? ¿Por qué no se usa `latest` en un servidor?
+* ¿Qué puerto utiliza el navegador y cuál utiliza la aplicación? ¿Por qué no se publica la base de datos?
+* ¿Cómo se encuentra la aplicación con la base de datos dentro de una red de Docker?
+* ¿Dónde guardarías los datos que deben sobrevivir a una recreación del contenedor?
 * ¿Por qué el grupo `docker` debe tratarse como un privilegio de administración?
-* ¿Dónde guardarías datos que deben sobrevivir a una recreación?
+* Un contenedor se reinicia sin parar: ¿qué miras primero?
 
 == Referencia técnica
 
-https://docs.docker.com/get-started/[Documentación de introducción a Docker].
+* https://docs.docker.com/get-started/[Documentación de introducción a Docker^].
+* https://sergarb1.github.io/CursoIntroduccionADocker/[Curso de introducción a Docker^], de un docente de la Comunitat Valenciana (licencia CC BY-NC-SA): redes, volúmenes, herramientas de gestión y Kubernetes, con casos prácticos.

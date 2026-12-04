@@ -105,29 +105,29 @@ El servidor usa la zona horaria `Europe/Madrid`. Así, la hora de los registros 
 
 === Servicios en contenedores
 
-Todos los grupos despliegan el mismo servicio: *Uptime Kuma*, una aplicación web que vigila si los servicios del proyecto responden y guarda el historial de caídas y tiempos de respuesta. Es lo que haría el administrador de una empresa pequeña para enterarse de un fallo antes que los usuarios.
+La aplicación del proyecto, que en otros módulos funciona en vuestro ordenador, pasa a funcionar *en el servidor del grupo*, en contenedores, y se abre desde cualquier ordenador del aula. Es lo que se practica en la unidad 05, aplicado a vuestra aplicación. Se hace con el usuario de administración.
 
-Se hace con el usuario de administración del proyecto, que ya tiene Docker instalado (`docker --version`).
+[cols="1,2,2",options="header"]
+|===
+|Contenedor |Imagen |Se publica
+|`web` |Vuestra imagen `web-proyecto:1.0`, construida con un Dockerfile a partir de `php:8.3-apache`, con vuestra web dentro |En el puerto `8080` del servidor, con su regla en el router
+|`db` |`mysql:8.4`, con sus datos en el volumen `datos-mysql` |No se publica: solo la usa `web`, por la red interna
+|`panel` |`phpmyadmin:5.2` o `adminer:5` |Solo en `127.0.0.1:8090` del servidor: el grupo entra con un túnel SSH
+|===
 
-. *Puerto.* Uptime Kuma usa el puerto `3001`. Comprobad con `ss -tln` que el proyecto no lo usa ya. En el router, cread una regla igual que la del puerto 22, pero para el `3001`, hacia `192.168.10X.2`.
-. *Despliegue.*
-+
-[source,bash]
-----
-docker run -d --name uptime-kuma --restart=unless-stopped \
-    -p 3001:3001 -v uptime-kuma:/app/data louislam/uptime-kuma:2
-----
-+
-`--restart=unless-stopped` hace que el contenedor vuelva a arrancar cuando se reinicia el servidor, igual que un servicio habilitado. Los datos van en el volumen `uptime-kuma`, fuera del contenedor.
-. *Comprobación en el servidor.* `docker ps`, `docker logs uptime-kuma` y `curl -I http://localhost:3001`.
-. *Primer acceso.* Desde el navegador del aula, `http://10.113.136.25X:3001`. Elegid la base de datos *SQLite* y cread la cuenta de administración. Su contraseña no se escribe en la memoria.
-. *Monitores.* Como mínimo: la web o aplicación del proyecto (tipo *HTTP*), el SSH del servidor (tipo *TCP Port*, `192.168.10X.2` y puerto `22`) y el router (tipo *Ping*, `192.168.10X.1`).
+. *Puertos.* Comprobad con `ss -tln` que el `8080` y el `8090` están libres; el 80 y el 3306 ya los usan el Apache y el MySQL de otros módulos. En el router, cread una regla igual que la del puerto 22, pero para el `8080`.
+. *Imagen propia.* Un Dockerfile con `FROM php:8.3-apache`, las extensiones para conectarse a MySQL (`docker-php-ext-install mysqli pdo_mysql`) y vuestra web copiada en `/var/www/html/`. Construidla con `docker build -t web-proyecto:1.0 .`.
+. *Red, volumen y secretos.* La red `proyecto`, el volumen `datos-mysql` y un archivo de variables con las contraseñas, con permisos `600`, que se pasa con `--env-file`.
+. *Contenedores.* Los tres conectados a la red `proyecto`, con `--restart unless-stopped` y un límite de memoria (`--memory`). Vuestra web se conecta a la base de datos con el nombre `db`.
+. *Panel.* Para abrirlo, desde vuestro equipo: `ssh -L 8090:localhost:8090 «usuario»@10.113.136.25X` y, mientras esa conexión está abierta, `http://localhost:8090` en el navegador.
 
-Para la memoria: salida de `docker ps`, de `docker volume inspect uptime-kuma` y de `curl`, y una captura del panel con los monitores en verde.
+*Demostración del hito.* Abrís la web del proyecto desde un ordenador del aula (`http://10.113.136.25X:8080`) y se ven datos de la base de datos. Reiniciáis el servidor y la web vuelve sola. Borráis el contenedor `db`, lo creáis de nuevo y los datos siguen ahí.
+
+Para la memoria: el Dockerfile, la salida de `docker ps`, `docker volume ls`, `docker port db` (vacío) y `curl -I http://localhost:8080`, y una captura de la web abierta desde el aula. Ninguna contraseña.
 
 .Texto de ejemplo
 ====
-El estado de los servicios del proyecto se vigila con Uptime Kuma, que funciona en un contenedor creado a partir de la imagen `louislam/uptime-kuma:2`. Se publica en el puerto `3001` del servidor, y el router del grupo redirige ese puerto para poder consultarlo desde el aula. Sus datos (monitores e historial) se guardan en el volumen `uptime-kuma`, fuera del contenedor, para que no se pierdan si el contenedor se elimina. El contenedor arranca solo cuando se reinicia el servidor. Vigila «qué servicios» y se comprueba que responde con `curl -I http://localhost:3001`, que devuelve «resultado».
+La aplicación del proyecto funciona en el servidor en tres contenedores conectados a la red interna `proyecto`. El contenedor `web` usa nuestra imagen `web-proyecto:1.0`, construida a partir de `php:8.3-apache` con la web del proyecto dentro, y se publica en el puerto `8080`, que el router redirige para abrirla desde el aula. La base de datos funciona en el contenedor `db`, con la imagen `mysql:8.4`, y no se publica: solo la usa la web, que la encuentra por su nombre. Sus datos se guardan en el volumen `datos-mysql`, fuera del contenedor, para que no se pierdan si el contenedor se elimina. Las contraseñas están en un archivo con permisos `600`, fuera de esta memoria. Los contenedores arrancan solos cuando se reinicia el servidor. Se comprobó «qué se hizo y qué resultado dio».
 ====
 
 [.hito.hito-3]
@@ -144,7 +144,7 @@ Apartado de la memoria: *Gestión de los contenedores*
 ====
 Los servicios del proyecto se describen en el archivo «compose.yaml», que indica para cada uno la imagen, los puertos publicados y los volúmenes con sus datos. Así el despliegue completo se puede repetir con una sola orden.
 
-Los datos de Uptime Kuma (el volumen `uptime-kuma`) se copian «cada cuánto» en «dónde», según el plan de copias de seguridad de SAD.
+Los datos de la base de datos (el volumen `datos-mysql`) se copian «cada cuánto» en «dónde», según el plan de copias de seguridad de SAD.
 
 La recuperación se ha probado: «qué se hizo» y se comprobó que «resultado».
 ====
