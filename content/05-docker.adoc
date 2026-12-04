@@ -10,7 +10,7 @@
 
 En otros módulos ya habéis usado Docker en vuestro ordenador del aula, para desarrollar. En ASO lo llevamos al *servidor del grupo*, que está encendido, lo comparte todo el equipo y se usa desde el aula. Lo que en vuestro ordenador no importa, en un servidor es el trabajo del administrador.
 
-En clase practicas con tu cuenta de ASO y tu puerto. En el *Proyecto Intermodular*, el grupo aplica lo mismo a la aplicación del proyecto, con el usuario de administración: es el Hito 2.
+En clase de ASO practicas con tu cuenta de ASO y tu puerto. En el *Proyecto Intermodular*, el grupo aplica lo mismo a la aplicación del proyecto, con el usuario de administración: es el Hito 2.
 
 TIP: Antes de empezar, mira la explicación paso a paso link:assets/explicaciones/docker-proyecto.html[Tu proyecto en contenedores^]: qué vamos a hacer, contado como un puerto de mercancías, con las órdenes de esta unidad y lo que hace cada una.
 
