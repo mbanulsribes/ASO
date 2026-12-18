@@ -2,7 +2,7 @@
 :unit: 02
 :description: Conéctate al servidor de tu grupo, crea tu cuenta, interpreta permisos y consulta los recursos del sistema.
 :period: Octubre
-:ra: Base para RA2, RA3 y RA7
+:ra: Cuenta para RA2
 :note-caption: Nota
 :tip-caption: Consejo
 

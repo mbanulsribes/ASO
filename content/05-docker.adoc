@@ -2,7 +2,7 @@
 :unit: 05
 :description: Lleva una aplicación de tu ordenador del aula al servidor y adminístrala en contenedores: puertos, redes, datos, secretos y diagnóstico.
 :period: Hasta el 17 de diciembre
-:ra: Aplicación de RA2 · RA4
+:ra: Cuenta para RA2 · RA4
 :note-caption: Nota
 :tip-caption: Consejo
 :important-caption: Importante

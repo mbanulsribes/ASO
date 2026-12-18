@@ -2,7 +2,7 @@
 :unit: 10
 :description: Comparte recursos entre Linux y Windows y verifica quién puede acceder a ellos.
 :period: Después del 26 de enero
-:ra: RA6
+:ra: Cuenta para RA6
 :note-caption: Nota
 :warning-caption: Atención
 

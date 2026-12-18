@@ -2,7 +2,7 @@
 :unit: 01
 :description: Prepara el servidor físico del grupo y su router, instala el sistema y comprueba que está listo para trabajar.
 :period: Hasta el 8 de octubre
-:ra: Preparación del laboratorio
+:ra: Evaluación inicial · no cuenta para la nota
 
 == Qué vas a aprender
 

@@ -2,7 +2,7 @@
 :unit: 03
 :description: Entiende qué se está ejecutando, cómo consume recursos y por qué un servicio puede fallar.
 :period: Octubre · noviembre
-:ra: RA2
+:ra: Cuenta para RA2
 :note-caption: Nota
 :important-caption: Importante
 :tip-caption: Consejo

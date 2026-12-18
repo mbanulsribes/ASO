@@ -2,7 +2,7 @@
 :unit: 08
 :description: Accede con claves, diagnostica conexiones a través del router y documenta el estado del sistema.
 :period: Después del 26 de enero
-:ra: RA4 · aplicación de RA3
+:ra: Cuenta para RA4 · RA3
 :note-caption: Nota
 :warning-caption: Atención
 

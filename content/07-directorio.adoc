@@ -2,7 +2,7 @@
 :unit: 07
 :description: Organiza identidades, administra objetos e integra clientes con un servicio de directorio.
 :period: Después del 26 de enero
-:ra: RA1 · aplicación de RA7
+:ra: Cuenta para RA1 · RA3 · RA7
 :note-caption: Nota
 :important-caption: Importante
 :warning-caption: Atención

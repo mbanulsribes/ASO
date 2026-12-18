@@ -2,7 +2,7 @@
 :unit: 04
 :description: Convierte operaciones repetidas en guiones comprobables y tareas programadas.
 :period: Noviembre
-:ra: RA3 · RA7
+:ra: Cuenta para RA3 · RA7
 :note-caption: Nota
 :tip-caption: Consejo
 

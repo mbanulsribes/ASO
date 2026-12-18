@@ -2,7 +2,7 @@
 :unit: 09
 :description: Configura impresoras lógicas, administra colas y comparte el servicio entre clientes.
 :period: Después del 26 de enero
-:ra: RA5
+:ra: Cuenta para RA5
 :note-caption: Nota
 :warning-caption: Atención
 

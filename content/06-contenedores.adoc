@@ -2,7 +2,7 @@
 :unit: 06
 :description: Mantén servicios, interpreta registros y prepara una recuperación de los datos.
 :period: Antes del 26 de enero
-:ra: Aplicación de RA2 · RA3 · RA7
+:ra: Cuenta para RA2 · RA3 · RA7
 :important-caption: Importante
 :warning-caption: Atención
 

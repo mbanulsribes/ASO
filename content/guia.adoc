@@ -40,7 +40,7 @@ El Plan B permite avanzar en comprensión y diseño. Cuando vuelva la conexión 
 
 == Al final de cada unidad, una evaluable
 
-IMPORTANT: Cada unidad termina con una *actividad evaluable* individual. Su nota cuenta para el *resultado de aprendizaje (RA)* de esa unidad, que aparece en la cabecera de cada tema.
+IMPORTANT: Cada unidad termina con una *actividad evaluable* individual. Su nota cuenta para el *resultado de aprendizaje (RA)* de esa unidad, que aparece en la cabecera de cada tema (mira la tabla «Qué RA cuenta cada unidad»).
 
 * Se hace *en clase*, en el servidor del grupo y con tu cuenta de ASO, y se entrega en Aules dentro del horario indicado.
 * Se hace *una sola vez*. Si no la entregas, cuenta como un 0.
@@ -62,4 +62,23 @@ La nota de cada RA es la media de sus evaluables. La nota del módulo es la medi
 |RA5 |Servidores de impresión. |8 %
 |RA6 |Integración de sistemas libres y propietarios. |12 %
 |RA7 |Lenguajes de guiones aplicados a la administración. |18 %
+|===
+
+=== Qué RA cuenta cada unidad
+
+Cada unidad suma para los RA que aparecen en su cabecera, debajo del título. Esta es la lista completa:
+
+[cols="2,2,3",options="header"]
+|===
+|Unidad |Cuenta para |Qué se califica
+|01 · Instalación del servidor |No cuenta |Evaluación inicial
+|02 · Linux |RA2 |Evaluable de la unidad
+|03 · Procesos y servicios |RA2 |Evaluable de la unidad
+|04 · Scripting y automatización |RA3 y RA7 |Práctica A y Práctica B
+|05 · Docker y despliegue |RA2 y RA4 |Evaluable de la unidad
+|06 · Gestión de contenedores |RA2, RA3 y RA7 |Evaluable de la unidad
+|07 · Servicios de directorio |RA1, RA3 y RA7 |Evaluable de la unidad
+|08 · Administración remota |RA4 y RA3 |Evaluable de la unidad
+|09 · Servidores de impresión |RA5 |Evaluable de la unidad
+|10 · Redes heterogéneas |RA6 |Evaluable de la unidad
 |===
