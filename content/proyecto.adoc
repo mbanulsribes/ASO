@@ -182,55 +182,31 @@ Si «nombre de la empresa» perdiera la base de datos, perdería «todos los ped
 [[aso-aprobado]]
 == Si aprobaste ASO el curso pasado
 
-Este apartado es para quien aprobó ASO el curso pasado y ya hizo entonces la parte de ASO del proyecto. Ya no tenéis acceso al servidor del curso pasado, pero *no empezáis de cero*: tenéis vuestra memoria, con el `docker-compose.yml`, el Dockerfile y los pasos que seguisteis. Con ella volvéis a montar el proyecto y lo ponéis al nivel que se pide este curso.
-
-=== Dónde se monta
-
-En una *máquina virtual propia* (VirtualBox u otro), en vuestro ordenador:
-
-* *Ubuntu Server 24.04, sin entorno gráfico*, con al menos 2 GB de memoria y 25 GB de disco.
-* Red en modo *puente* o con *reenvío de puertos*, para entrar por SSH y abrir la aplicación desde el navegador de vuestro ordenador.
-* La aplicación de vuestro proyecto (o la del curso pasado), con su base de datos.
-
-La máquina virtual hace de servidor de vuestra empresa: todo lo que se pide se hace y se explica como si fuera el servidor real.
+Este apartado es para quien aprobó ASO el curso pasado y ya hizo entonces la parte de ASO del proyecto. *No hay que volver a montar nada.* Partís de vuestra memoria del curso pasado y la *reescribís*: además de contar *qué hicisteis*, tenéis que explicar *para qué sirve* cada cosa en vuestra empresa.
 
 === Qué hay que entregar
 
-Una memoria de ASO con los mismos apartados que el resto de grupos:
+Vuestra memoria de ASO del curso pasado, revisada. Para cada parte (instalación del sistema, usuarios y accesos, contenedores, y lo que hicierais de más: Kubernetes, PAM, LDAP…):
 
-. *Sistema operativo del servidor* (como el hito 1), aplicado a la máquina virtual.
-. *Administración del servidor* y *Servicios en contenedores* (como el hito 2).
-. *Gestión de los contenedores*: Compose, copias de seguridad y recuperación (como el hito 3).
-. *Ampliaciones*: lo que hicisteis de más el curso pasado (por ejemplo Kubernetes, PAM o LDAP), explicado igual que el resto.
+. *Qué se hizo*, explicado con vuestras palabras. Las capturas y órdenes que ya tenéis sirven como prueba, pero no son el texto principal.
+. *Para qué sirve en vuestra empresa*: qué problema resuelve, qué pasaría si no se hiciera y a quién beneficia. Tenéis ejemplos en cada hito de esta página.
+. *Qué cambiaríais hoy* y por qué, si algo no se hizo de la forma más segura o adecuada (ver la tabla de abajo).
 
-Se entrega *todo junto en la fecha del hito 3 (26 de enero)*, en la carpeta de ASO de OneDrive.
+Se entrega en la fecha del hito 3 (26 de enero), en la carpeta de ASO de OneDrive.
 
-De las ampliaciones, volved a montar solo las que queráis defender; las que no montéis, quitadlas de la memoria.
+=== Revisad estos puntos
 
-=== Qué tenéis que cambiar respecto a la memoria del curso pasado
+No hay que tocar el servidor: basta con explicarlo en la memoria.
 
 [cols="2,3",options="header"]
 |===
-|Lo que había el curso pasado |Lo que se pide este curso
-|Una lista de pasos con capturas («Paso 1, Paso 2…») |Una explicación de *cómo está montado* el servidor y *para qué le sirve a vuestra empresa* cada parte (ver los ejemplos de cada hito). Las órdenes y salidas van como prueba, no como el texto principal.
-|Capturas de pantalla de la terminal |Las salidas *copiadas como texto*. Capturas solo de lo que se ve en el navegador.
-|Contraseñas escritas en la memoria |*Ninguna contraseña* en la memoria. Si aparecía alguna, cambiadla también en el servidor.
-|La base de datos publicada (por ejemplo en el `3306`) |La base de datos *no se publica*: solo la usa la aplicación por la red interna. Comprobadlo con `docker port`.
-|Paneles de administración abiertos a la red (Portainer, phpMyAdmin…) |Solo en `127.0.0.1` del servidor y se entra con un *túnel SSH*, como el panel del hito 2.
-|Imágenes sin versión fija (`nginx:alpine`, `latest`) |*Versión fija* en todas las imágenes.
-|Contraseñas dentro del `docker-compose.yml` |En un archivo `.env` con permisos `600`, fuera de la memoria.
-|Contenedores sin más configuración |`restart: unless-stopped` y un *límite de memoria* en cada servicio.
-|Entorno gráfico en el servidor |Servidor *sin entorno gráfico*, administrado por SSH. En la memoria, explicad qué gana la empresa con eso (memoria, actualizaciones, seguridad).
-|Sin copias de seguridad |*Copias* de los volúmenes con datos, coordinadas con el plan de SAD, y *una prueba de recuperación* documentada: qué se borró, cómo se recuperó y cuánto tardó.
+|Si en vuestra memoria aparece… |Explicad en la memoria…
+|Una lista de pasos («Paso 1, Paso 2…») |Cómo quedó montado el servidor y para qué le sirve a la empresa cada parte.
+|Alguna contraseña |Quitadla. Una memoria se comparte y nunca debe llevar contraseñas.
+|La base de datos publicada (por ejemplo en el `3306`) |Por qué es un riesgo y cómo debería estar: sin publicar, usada solo por la aplicación por la red interna.
+|Paneles abiertos a la red (Portainer, phpMyAdmin…) |Qué riesgo tiene y cómo se debería entrar: por un túnel SSH o con HTTPS y acceso limitado.
+|Imágenes sin versión fija (`nginx:alpine`, `latest`) |Por qué en una empresa se fija la versión.
+|Contraseñas dentro del `docker-compose.yml` |Dónde deberían ir y por qué (un archivo `.env` con permisos `600`).
+|Entorno gráfico en el servidor |Qué le cuesta a la empresa (memoria, actualizaciones, seguridad) y por qué lo habitual es no tenerlo.
+|Ninguna copia de seguridad |Qué datos habría que copiar, cada cuánto y dónde, y qué perdería la empresa sin ellas.
 |===
-
-=== Demostración
-
-El día de la entrega traéis la máquina virtual funcionando (en vuestro portátil o exportada para abrirla en el aula) y enseñáis a la docente:
-
-* `docker compose ps`: todo en marcha, con versiones fijas.
-* La aplicación abierta desde otro ordenador y la base de datos sin publicar.
-* Una recuperación a partir de la copia de seguridad.
-
-Y respondéis a preguntas sobre la memoria: tenéis que saber explicar cada parte, también las ampliaciones.
-
