@@ -186,13 +186,25 @@ Este apartado es para quien aprobó ASO el curso pasado y ya hizo entonces la pa
 
 === Qué hay que entregar
 
-Vuestra memoria de ASO del curso pasado, revisada. Para cada parte (instalación del sistema, usuarios y accesos, contenedores, y lo que hicierais de más: Kubernetes, PAM, LDAP…):
+Vuestra memoria de ASO del curso pasado, revisada. En cada parte explicáis:
 
-. *Qué se hizo*, explicado con vuestras palabras. Las capturas y órdenes que ya tenéis sirven como prueba, pero no son el texto principal.
+. *Qué se hizo*, con vuestras palabras. Las capturas y órdenes que ya tenéis sirven como prueba, pero no son el texto principal.
 . *Para qué sirve en vuestra empresa*: qué problema resuelve, qué pasaría si no se hiciera y a quién beneficia. Tenéis ejemplos en cada hito de esta página.
 . *Qué cambiaríais hoy* y por qué, si algo no se hizo de la forma más segura o adecuada (ver la tabla de abajo).
 
-Se entrega en la fecha del hito 3 (26 de enero), en la carpeta de ASO de OneDrive.
+=== Cuándo se entrega
+
+Igual que el resto de grupos, por hitos, en la carpeta de ASO de OneDrive. Cada parte de vuestra memoria va en el hito que le corresponde:
+
+[cols="1,2,2",options="header"]
+|===
+|Hito |Qué parte de vuestra memoria |Estado
+|Hito 1 · 8 de octubre |Instalación del sistema operativo del servidor |*Ya debería estar entregado*
+|Hito 2 · 17 de diciembre |Usuarios y accesos (cuentas, permisos, PAM, SSH) y los servicios en contenedores (Docker, Dockerfile) |*Ya debería estar entregado*
+|Hito 3 · 26 de enero |Docker Compose, copias de seguridad y recuperación, y las ampliaciones (Kubernetes, Portainer, LDAP…) |Pendiente
+|===
+
+IMPORTANT: Si todavía no habéis subido los hitos 1 y 2, subidlos cuanto antes.
 
 === Revisad estos puntos
 
