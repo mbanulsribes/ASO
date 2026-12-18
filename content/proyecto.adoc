@@ -178,3 +178,47 @@ La recuperación se ha probado: «qué se hizo» y se comprobó que «resultado�
 ====
 Si «nombre de la empresa» perdiera la base de datos, perdería «todos los pedidos / clientes / facturas» y no podría trabajar. Con las copias de seguridad, en el peor caso solo se pierde lo de las últimas «N» horas. Como se ha probado la recuperación, sabemos que la copia sirve y cuánto tiempo estaría parado el servicio: «N» minutos. Con Compose, si el servidor se estropea, todo el despliegue se monta en otro equipo con una sola orden, sin depender de que alguien recuerde cómo se hizo.
 ====
+
+[[aso-aprobado]]
+== Si aprobaste ASO el curso pasado
+
+Este apartado es para quien aprobó ASO el curso pasado y ya hizo entonces la parte de ASO del proyecto. *No empezáis de cero:* partís de vuestra memoria y de vuestro servidor, y los ponéis al nivel que se pide este curso.
+
+=== Qué hay que entregar
+
+Una memoria de ASO con los mismos apartados que el resto de grupos:
+
+. *Sistema operativo del servidor* (como el hito 1).
+. *Administración del servidor* y *Servicios en contenedores* (como el hito 2).
+. *Gestión de los contenedores*: Compose, copias de seguridad y recuperación (como el hito 3).
+. *Ampliaciones*: lo que hicisteis de más el curso pasado (por ejemplo Kubernetes, PAM o LDAP), explicado igual que el resto.
+
+Se entrega *todo junto en la fecha del hito 3 (26 de enero)*, en la carpeta de ASO de OneDrive.
+
+=== Qué tenéis que cambiar respecto a la memoria del curso pasado
+
+[cols="2,3",options="header"]
+|===
+|Lo que había el curso pasado |Lo que se pide este curso
+|Una lista de pasos con capturas («Paso 1, Paso 2…») |Una explicación de *cómo está montado* el servidor y *para qué le sirve a vuestra empresa* cada parte (ver los ejemplos de cada hito). Las órdenes y salidas van como prueba, no como el texto principal.
+|Capturas de pantalla de la terminal |Las salidas *copiadas como texto*. Capturas solo de lo que se ve en el navegador.
+|Contraseñas escritas en la memoria |*Ninguna contraseña* en la memoria. Si aparecía alguna, cambiadla también en el servidor.
+|La base de datos publicada (por ejemplo en el `3306`) |La base de datos *no se publica*: solo la usa la aplicación por la red interna. Comprobadlo con `docker port`.
+|Paneles de administración abiertos a la red (Portainer, phpMyAdmin…) |Solo en `127.0.0.1` del servidor y se entra con un *túnel SSH*, como el panel del hito 2.
+|Imágenes sin versión fija (`nginx:alpine`, `latest`) |*Versión fija* en todas las imágenes.
+|Contraseñas dentro del `docker-compose.yml` |En un archivo `.env` con permisos `600`, fuera de la memoria.
+|Contenedores sin más configuración |`restart: unless-stopped` y un *límite de memoria* en cada servicio.
+|Entorno gráfico en el servidor |Si lo mantenéis, explicad qué le cuesta a la empresa (memoria, actualizaciones, seguridad) y por qué compensa. Lo normal en un servidor es no tenerlo.
+|Sin copias de seguridad |*Copias* de los volúmenes con datos, coordinadas con el plan de SAD, y *una prueba de recuperación* documentada: qué se borró, cómo se recuperó y cuánto tardó.
+|===
+
+=== Demostración
+
+El día de la entrega enseñáis a la docente, en el servidor:
+
+* `docker compose ps`: todo en marcha, con versiones fijas.
+* La aplicación abierta desde otro ordenador y la base de datos sin publicar.
+* Una recuperación a partir de la copia de seguridad.
+
+Y respondéis a preguntas sobre la memoria: tenéis que saber explicar cada parte, también las ampliaciones.
+
