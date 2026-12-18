@@ -5,6 +5,8 @@
 
 En cada hito, el grupo añade a la *memoria del proyecto* los apartados de ASO: cómo está montado y administrado el servidor sobre el que funciona el proyecto. No son ejercicios: es la documentación técnica del propio proyecto, con los datos reales del servidor. La docente lo revisa en esas fechas.
 
+IMPORTANT: En cada apartado no basta con contar *qué habéis hecho*. Hay que explicar también *para qué sirve en vuestra empresa*: qué problema resuelve, qué pasaría si no se hiciera y a quién beneficia (clientes, trabajadores, el propio negocio). Una memoria que solo enumera órdenes y salidas está incompleta.
+
 Cada apartado lleva un *texto de ejemplo* para ayudar con la redacción. Cambiad lo que va entre « » por los datos de vuestro servidor y adaptad lo que haga falta: la memoria debe describir vuestro servidor, no el ejemplo.
 
 == Quién hace qué
@@ -30,7 +32,7 @@ IMPORTANT: Nunca se suben contraseñas ni claves privadas a OneDrive.
 
 == En cada hito
 
-. *Escribir.* Antes de la fecha, el grupo añade a la memoria los apartados de ASO del hito, con los datos reales de su servidor.
+. *Escribir.* Antes de la fecha, el grupo añade a la memoria los apartados de ASO del hito, con los datos reales de su servidor y *para qué le sirve cada cosa a su empresa*.
 . *Subir.* El delegado de ASO sube la memoria actualizada a la carpeta de ASO en OneDrive.
 . *Corregir.* Tras la revisión, el grupo corrige en la memoria lo que la docente haya comentado.
 
@@ -55,6 +57,13 @@ Se ha instalado Ubuntu Server «versión», un sistema sin entorno gráfico pens
 El servidor está en la red interna del grupo, con la dirección `192.168.10X.2/24`. Su puerta de enlace es `192.168.10X.1`, el router del grupo, a través del cual se llega al servidor desde la red del aula.
 
 Durante la instalación «describid el problema». Se resolvió «cómo» y se comprobó con «orden y resultado».
+====
+
+*Para qué sirve en vuestra empresa.* Por qué vuestra empresa necesita un servidor propio y por qué este sistema y esta configuración de red.
+
+.Ejemplo de «para qué sirve»
+====
+En «nombre de la empresa», «qué hace la empresa», todos los servicios dependen de este servidor: si se para, «los clientes no pueden hacer pedidos / los trabajadores no pueden…». Elegimos Ubuntu Server porque es gratuito, tiene soporte durante «N» años y, al no tener entorno gráfico, deja más recursos para los servicios y reduce lo que se puede atacar. La dirección fija permite que todos los equipos y el router lo encuentren siempre en el mismo sitio. Documentar las incidencias ahorra tiempo si hay que reinstalarlo.
 ====
 
 [.hito.hito-2]
@@ -103,6 +112,13 @@ Al servidor se accede de forma remota por SSH, en el puerto 22. El router del gr
 El servidor usa la zona horaria `Europe/Madrid`. Así, la hora de los registros coincide con la hora real y las tareas programadas se ejecutan cuando se espera: con otra zona horaria, una tarea programada a las 08:30 se ejecutaría a otra hora. Las tareas programadas las lanza el servicio `cron`, que está activo en el servidor.
 ====
 
+*Para qué sirve en vuestra empresa.* Por qué vuestra empresa administra así el servidor: una cuenta con `sudo`, acceso remoto por SSH y la hora correcta.
+
+.Ejemplo de «para qué sirve»
+====
+En «nombre de la empresa», trabajar con `sudo` y no como `root` permite saber quién cambió algo si un servicio deja de funcionar, y evita que un error de una orden destruya el sistema. SSH permite al técnico arreglar el servidor sin desplazarse a la sala donde está, y la conexión va cifrada, así que nadie puede leer las contraseñas por la red. La hora correcta es necesaria para que las copias de seguridad y las tareas programadas se hagan fuera del horario de «clientes / trabajo», y para que los registros sirvan como prueba si hay un incidente.
+====
+
 === Servicios en contenedores
 
 La aplicación del proyecto, que en otros módulos funciona en vuestro ordenador, pasa a funcionar *en el servidor del grupo*, en contenedores, y se abre desde cualquier ordenador del aula. Es lo que se practica en la unidad link:05-docker.html[05], aplicado a vuestra aplicación. Se hace con el usuario de administración.
@@ -130,6 +146,13 @@ Para la memoria: el Dockerfile, la salida de `docker ps`, `docker volume ls`, `d
 La aplicación del proyecto funciona en el servidor en tres contenedores conectados a la red interna `proyecto`. El contenedor `web` usa nuestra imagen `web-proyecto:1.0`, construida a partir de `php:8.3-apache` con la web del proyecto dentro, y se publica en el puerto `8100`, que el router redirige para abrirla desde el aula. La base de datos funciona en el contenedor `db`, con la imagen `mysql:8.4`, y no se publica: solo la usa la web, que la encuentra por su nombre. Sus datos se guardan en el volumen `datos-mysql`, fuera del contenedor, para que no se pierdan si el contenedor se elimina. Las contraseñas están en un archivo con permisos `600`, fuera de esta memoria. Los contenedores arrancan solos cuando se reinicia el servidor. Se comprobó «qué se hizo y qué resultado dio».
 ====
 
+*Para qué sirve en vuestra empresa.* Qué gana vuestra empresa al tener su aplicación en contenedores en un servidor, y no en el ordenador de una persona.
+
+.Ejemplo de «para qué sirve»
+====
+La aplicación de «nombre de la empresa» ya no depende del ordenador de nadie: está siempre encendida en el servidor y «los clientes / los empleados» la abren desde cualquier equipo. Al estar empaquetada en una imagen, la misma versión que se prueba es la que se pone en marcha, y si algo falla se vuelve a crear el contenedor en segundos. Los datos de «pedidos / clientes / reservas» están en un volumen y no se pierden al actualizar la aplicación. La base de datos no se publica y las contraseñas no están en el código, así que es más difícil que alguien de fuera acceda a los datos de los clientes. El límite de memoria impide que un servicio deje sin recursos a los demás.
+====
+
 [.hito.hito-3]
 == Hito 3 · 26 de enero · Gestión de contenedores
 
@@ -147,4 +170,11 @@ Los servicios del proyecto se describen en el archivo «compose.yaml», que indi
 Los datos de la base de datos (el volumen `datos-mysql`) se copian «cada cuánto» en «dónde», según el plan de copias de seguridad de SAD.
 
 La recuperación se ha probado: «qué se hizo» y se comprobó que «resultado».
+====
+
+*Para qué sirve en vuestra empresa.* Qué le pasaría a vuestra empresa si perdiera los datos o el servidor, y cómo la protegen Compose y las copias.
+
+.Ejemplo de «para qué sirve»
+====
+Si «nombre de la empresa» perdiera la base de datos, perdería «todos los pedidos / clientes / facturas» y no podría trabajar. Con las copias de seguridad, en el peor caso solo se pierde lo de las últimas «N» horas. Como se ha probado la recuperación, sabemos que la copia sirve y cuánto tiempo estaría parado el servicio: «N» minutos. Con Compose, si el servidor se estropea, todo el despliegue se monta en otro equipo con una sola orden, sin depender de que alguien recuerde cómo se hizo.
 ====
