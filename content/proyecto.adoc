@@ -182,18 +182,30 @@ Si «nombre de la empresa» perdiera la base de datos, perdería «todos los ped
 [[aso-aprobado]]
 == Si aprobaste ASO el curso pasado
 
-Este apartado es para quien aprobó ASO el curso pasado y ya hizo entonces la parte de ASO del proyecto. *No empezáis de cero:* partís de vuestra memoria y de vuestro servidor, y los ponéis al nivel que se pide este curso.
+Este apartado es para quien aprobó ASO el curso pasado y ya hizo entonces la parte de ASO del proyecto. Ya no tenéis acceso al servidor del curso pasado, pero *no empezáis de cero*: tenéis vuestra memoria, con el `docker-compose.yml`, el Dockerfile y los pasos que seguisteis. Con ella volvéis a montar el proyecto y lo ponéis al nivel que se pide este curso.
+
+=== Dónde se monta
+
+En una *máquina virtual propia* (VirtualBox u otro), en vuestro ordenador:
+
+* *Ubuntu Server 24.04, sin entorno gráfico*, con al menos 2 GB de memoria y 25 GB de disco.
+* Red en modo *puente* o con *reenvío de puertos*, para entrar por SSH y abrir la aplicación desde el navegador de vuestro ordenador.
+* La aplicación de vuestro proyecto (o la del curso pasado), con su base de datos.
+
+La máquina virtual hace de servidor de vuestra empresa: todo lo que se pide se hace y se explica como si fuera el servidor real.
 
 === Qué hay que entregar
 
 Una memoria de ASO con los mismos apartados que el resto de grupos:
 
-. *Sistema operativo del servidor* (como el hito 1).
+. *Sistema operativo del servidor* (como el hito 1), aplicado a la máquina virtual.
 . *Administración del servidor* y *Servicios en contenedores* (como el hito 2).
 . *Gestión de los contenedores*: Compose, copias de seguridad y recuperación (como el hito 3).
 . *Ampliaciones*: lo que hicisteis de más el curso pasado (por ejemplo Kubernetes, PAM o LDAP), explicado igual que el resto.
 
 Se entrega *todo junto en la fecha del hito 3 (26 de enero)*, en la carpeta de ASO de OneDrive.
+
+De las ampliaciones, volved a montar solo las que queráis defender; las que no montéis, quitadlas de la memoria.
 
 === Qué tenéis que cambiar respecto a la memoria del curso pasado
 
@@ -208,13 +220,13 @@ Se entrega *todo junto en la fecha del hito 3 (26 de enero)*, en la carpeta de A
 |Imágenes sin versión fija (`nginx:alpine`, `latest`) |*Versión fija* en todas las imágenes.
 |Contraseñas dentro del `docker-compose.yml` |En un archivo `.env` con permisos `600`, fuera de la memoria.
 |Contenedores sin más configuración |`restart: unless-stopped` y un *límite de memoria* en cada servicio.
-|Entorno gráfico en el servidor |Si lo mantenéis, explicad qué le cuesta a la empresa (memoria, actualizaciones, seguridad) y por qué compensa. Lo normal en un servidor es no tenerlo.
+|Entorno gráfico en el servidor |Servidor *sin entorno gráfico*, administrado por SSH. En la memoria, explicad qué gana la empresa con eso (memoria, actualizaciones, seguridad).
 |Sin copias de seguridad |*Copias* de los volúmenes con datos, coordinadas con el plan de SAD, y *una prueba de recuperación* documentada: qué se borró, cómo se recuperó y cuánto tardó.
 |===
 
 === Demostración
 
-El día de la entrega enseñáis a la docente, en el servidor:
+El día de la entrega traéis la máquina virtual funcionando (en vuestro portátil o exportada para abrirla en el aula) y enseñáis a la docente:
 
 * `docker compose ps`: todo en marcha, con versiones fijas.
 * La aplicación abierta desde otro ordenador y la base de datos sin publicar.
